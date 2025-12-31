@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apprentissage semi-supervisé — Iris</title>
+  <meta name="description" content="Chapitre complet sur l'apprentissage semi-supervisé : concepts, hypothèses, méthodes, limites, pratique Python (Iris) et analyse détaillée." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header identique -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+        <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link active" href="semisupervised.html">Semi-supervisé</a>
+        <a class="nav__link" href="rl.html">RL</a>
+        <a class="nav__link" href="deeplearning.html">Deep Learning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Apprentissage semi-supervisé</h1>
+          <p class="muted">
+            Apprendre avec <strong>peu de labels</strong> et beaucoup de données non étiquetées : exploiter la structure des données pour améliorer la prédiction.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’apprentissage semi-supervisé (SSL) se situe entre le supervisé et le non supervisé.
+            On dispose :
+          </p>
+          <ul class="list">
+            <li>d’un petit ensemble <strong>étiqueté</strong> (labels fiables mais peu nombreux)</li>
+            <li>d’un grand ensemble <strong>non étiqueté</strong> (abondant, mais sans vérité terrain)</li>
+          </ul>
+          <p>
+            L’objectif est de construire un modèle prédictif comme en supervisé,
+            mais en utilisant l’information contenue dans la structure globale des données
+            (voisinages, clusters, manifold) pour mieux généraliser.
+          </p>
+          <p class="muted">
+            Point clé : le semi-supervisé est puissant <strong>si ses hypothèses sont vraies</strong>.
+            Sinon, il peut empirer les résultats (propagation d’erreurs).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 Concepts -->
+    <section class="section" id="concepts">
+      <div class="container">
+        <div class="section__head">
+          <h2>1) Concepts fondamentaux</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Pourquoi le semi-supervisé existe ?</h3>
+          <p>
+            Dans beaucoup de domaines, collecter des données est facile, mais obtenir des labels est coûteux :
+            besoin d’experts (médecine), annotation manuelle (images), confidentialité, temps, etc.
+            Le SSL vise à exploiter les données non étiquetées pour réduire le besoin en labels.
+          </p>
+
+          <h3>Hypothèses centrales</h3>
+          <p>
+            Les méthodes semi-supervisées reposent souvent sur des hypothèses implicites :
+            si elles sont invalides, les performances peuvent chuter.
+          </p>
+          <ul class="list">
+            <li>
+              <strong>Hypothèse de continuité</strong> :
+              des points proches dans l’espace des features ont des labels proches/probables similaires.
+            </li>
+            <li>
+              <strong>Hypothèse de cluster</strong> :
+              les données forment des groupes et une frontière de décision doit passer dans les zones de faible densité.
+            </li>
+            <li>
+              <strong>Hypothèse de manifold</strong> :
+              les données vivent sur une variété de dimension plus faible ; les labels varient “doucement” sur cette structure.
+            </li>
+          </ul>
+
+          <p class="muted">
+            En pratique : si tes classes sont très mélangées (recouvrement fort),
+            la propagation de labels devient risquée.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Positionnement -->
+    <section class="section" id="positionnement">
+      <div class="container">
+        <div class="section__head">
+          <h2>2) Positionnement dans le pipeline</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Le SSL est une extension du supervisé : on veut prédire y, mais on “utilise” le non étiqueté.
+            On peut le voir comme une passerelle :
+          </p>
+          <ul class="list">
+            <li><strong>Supervisé</strong> : labels nombreux → apprentissage direct</li>
+            <li><strong>Semi-supervisé</strong> : labels rares → exploitation de la structure + pseudo-labels</li>
+            <li><strong>Non supervisé</strong> : pas de labels → structure uniquement</li>
+          </ul>
+          <p class="muted">
+            Dans ton site, c’est logique de le placer après le non supervisé :
+            on a déjà étudié les notions de voisinage, clustering et structure latente.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Applications -->
+    <section class="section" id="applications">
+      <div class="container">
+        <div class="section__head">
+          <h2>3) Domaines d’application</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Quand annoter coûte cher</h3>
+            <ul class="list">
+              <li>Imagerie médicale (expertise)</li>
+              <li>Vision (annotation pixel)</li>
+              <li>Juridique / documents</li>
+              <li>Fraude / sécurité (labels rares)</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Quand les données non étiquetées sont abondantes</h3>
+            <ul class="list">
+              <li>Logs / données capteurs</li>
+              <li>Réseaux sociaux</li>
+              <li>Textes web</li>
+              <li>Données industrielles</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Place dans ce projet (Iris)</h3>
+          <p>
+            Iris est un dataset déjà étiqueté, mais on peut simuler un contexte semi-supervisé :
+            on garde seulement une petite partie des labels (ex : 10%),
+            puis on tente de récupérer de l’information via les données non étiquetées.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Limitations -->
+    <section class="section" id="limitations">
+      <div class="container">
+        <div class="section__head">
+          <h2>4) Défis et limitations (posture critique)</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Propagation d’erreurs (risque principal)</h3>
+          <p>
+            Beaucoup de méthodes SSL créent des <strong>pseudo-labels</strong>.
+            Si les pseudo-labels sont faux, le modèle renforce ses erreurs :
+            c’est un cercle vicieux (confirmation bias).
+          </p>
+
+          <h3>Dépendance à la structure des données</h3>
+          <p>
+            Le SSL suppose qu’il existe une structure exploitable (clusters, voisinages stables).
+            Si les classes se recouvrent fortement, l’information non étiquetée peut être ambiguë.
+          </p>
+
+          <h3>Évaluation plus délicate</h3>
+          <p>
+            Pour évaluer correctement, il faut un <strong>test étiqueté</strong> indépendant.
+            Sinon, on peut surestimer les gains.
+          </p>
+
+          <h3>Bonnes pratiques</h3>
+          <ul class="list">
+            <li>Conserver un test final étiqueté (jamais utilisé en SSL)</li>
+            <li>Utiliser des seuils de confiance élevés pour les pseudo-labels</li>
+            <li>Contrôler la stabilité (plusieurs splits, validation croisée si possible)</li>
+            <li>Comparer à un baseline supervisé “labels rares”</li>
+          </ul>
+
+          <p class="muted">
+            Un SSL “bon” ne se juge pas uniquement au score :
+            on doit vérifier que l’amélioration est stable et cohérente.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Méthodes -->
+    <section class="section" id="methodes">
+      <div class="container">
+        <div class="section__head">
+          <h2>5) Méthodes semi-supervisées (détaillées)</h2>
+          <p class="muted">On présente l’idée, l’intuition, le risque principal, et la logique dans un pipeline.</p>
+        </div>
+
+        <div class="panel">
+          <h3>5.1 Self-training / Pseudo-labeling</h3>
+          <p>
+            Principe : on entraîne d’abord un modèle sur les rares données étiquetées.
+            Ensuite, on prédit des labels sur les données non étiquetées et on récupère
+            uniquement les prédictions <strong>très confiantes</strong> comme pseudo-labels.
+            On réentraîne ensuite le modèle sur l’ensemble (labels + pseudo-labels), et on répète.
+          </p>
+          <ul class="list">
+            <li><strong>+</strong> simple à mettre en place, fonctionne avec beaucoup de modèles</li>
+            <li><strong>-</strong> risque fort de propager des erreurs (confirmation bias)</li>
+            <li><strong>Clé</strong> : seuil de confiance, itérations limitées, contrôle sur validation</li>
+          </ul>
+          <p class="muted">
+            Intuition : si le modèle est déjà correct sur une partie des points,
+            il peut “étendre” sa connaissance aux points proches dans l’espace des features.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.2 Label Propagation / Label Spreading (approche graphe)</h3>
+          <p>
+            Ces méthodes construisent un graphe de similarité entre observations (voisinages).
+            Les labels connus “se propagent” le long des liens de similarité.
+            C’est une formalisation directe de l’hypothèse de continuité/manifold.
+          </p>
+          <ul class="list">
+            <li><strong>+</strong> très naturel quand la structure en voisinages est forte</li>
+            <li><strong>-</strong> sensible au choix du graphe (k voisins, noyau RBF), scaling important</li>
+            <li><strong>Attention</strong> : si deux classes sont mélangées localement, la propagation devient dangereuse</li>
+          </ul>
+          <p class="muted">
+            Sur Iris, ces méthodes peuvent être intéressantes car les voisinages sont globalement cohérents,
+            même si Versicolor/Virginica peuvent se recouvrir.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.3 Consistency regularization (idée générale)</h3>
+          <p>
+            Idée (souvent utilisée en deep learning) : une observation non étiquetée doit garder
+            une prédiction stable sous de petites perturbations (bruit, augmentation).
+            On force le modèle à être cohérent, ce qui exploite les données non étiquetées.
+          </p>
+          <p class="muted">
+            Dans ce projet (Iris, petit dataset), on garde cette idée comme concept,
+            mais la mise en œuvre avancée sera plutôt liée au Deep Learning.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.4 Co-training (mention)</h3>
+          <p>
+            Co-training utilise deux “vues” différentes des données (deux ensembles de features) :
+            chaque modèle pseudo-étiquette pour l’autre. C’est puissant si les vues sont réellement complémentaires.
+          </p>
+          <p class="muted">
+            Iris n’a pas deux vues naturelles très distinctes, donc on le mentionne comme méthode générale,
+            mais on ne la privilégie pas ici.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Évaluation -->
+    <section class="section" id="evaluation">
+      <div class="container">
+        <div class="section__head">
+          <h2>6) Évaluation d’un pipeline semi-supervisé</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            En SSL, il faut comparer au minimum :
+          </p>
+          <ul class="list">
+            <li><strong>Baseline supervisé (labels rares)</strong> : modèle entraîné uniquement sur les données étiquetées</li>
+            <li><strong>Semi-supervisé</strong> : même modèle + exploitation du non étiqueté</li>
+            <li><strong>Supervisé complet</strong> (référence) : entraîné avec tous les labels (si disponibles)</li>
+          </ul>
+          <p>
+            Métriques : accuracy, matrice de confusion, F1 par classe (utile si certaines classes sont plus confondues).
+          </p>
+          <p class="muted">
+            Un gain SSL est crédible s’il est stable (plusieurs splits) et s’il réduit des confusions spécifiques,
+            pas seulement s’il “gagne 1%” une fois.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Pratique Python -->
+    <section class="section" id="pratique">
+      <div class="container">
+        <div class="section__head">
+          <h2>7) Partie pratique — Python (Iris) : simuler peu de labels</h2>
+          <p class="muted">On garde un test étiqueté. On masque des labels dans le train. Puis on applique plusieurs approches SSL.</p>
+        </div>
+
+        <div class="panel">
+          <h3>7.1 Préparer un scénario semi-supervisé</h3>
+          <p class="muted">
+            On simule “peu de labels” : seulement 10% des données du train restent étiquetées, le reste est non étiqueté.
+          </p>
+<pre class="code"><code>import numpy as np
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+iris = load_iris()
+X, y = iris.data, iris.target
+
+# 1) Split train/test (test reste étiqueté)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+
+# 2) Standardisation (important pour voisinages / graphes)
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s = scaler.transform(X_test)
+
+# 3) Masquer une partie des labels (semi-supervisé)
+rng = np.random.RandomState(42)
+n = len(y_train)
+mask_labeled = np.zeros(n, dtype=bool)
+
+# On garde ~10% des labels, stratifié par classe
+for cls in np.unique(y_train):
+    idx = np.where(y_train == cls)[0]
+    k = max(1, int(0.10 * len(idx)))
+    chosen = rng.choice(idx, size=k, replace=False)
+    mask_labeled[chosen] = True
+
+y_train_partial = np.full_like(y_train, fill_value=-1)  # -1 = non étiqueté
+y_train_partial[mask_labeled] = y_train[mask_labeled]
+
+print("Train size:", n)
+print("Labeled:", np.sum(mask_labeled), " / Unlabeled:", np.sum(~mask_labeled))</code></pre>
+
+          <p class="muted">
+            Analyse : on conserve un test étiqueté pour une évaluation honnête.
+            Le train contient très peu de labels → c’est là que le SSL est utile.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.2 Baseline supervisé (labels rares)</h3>
+          <p class="muted">
+            On entraîne un modèle uniquement sur les points étiquetés (baseline).
+            C’est le point de comparaison minimal.
+          </p>
+<pre class="code"><code>from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+X_l = X_train_s[mask_labeled]
+y_l = y_train[mask_labeled]
+
+baseline = LogisticRegression(max_iter=300, random_state=42)
+baseline.fit(X_l, y_l)
+
+pred_base = baseline.predict(X_test_s)
+
+print("Baseline (labels rares) accuracy:", accuracy_score(y_test, pred_base))
+print("Confusion matrix:\n", confusion_matrix(y_test, pred_base))
+print(classification_report(y_test, pred_base, target_names=iris.target_names))</code></pre>
+
+          <p class="muted">
+            Analyse : si le score est faible, c’est normal : le modèle a vu très peu d’exemples.
+            L’objectif SSL est d’améliorer ce baseline en exploitant les données non étiquetées.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.3 Self-training / Pseudo-labeling (avec seuil de confiance)</h3>
+          <p class="muted">
+            On entraîne un modèle sur les labels rares, puis on pseudo-étiquette les non étiquetés
+            uniquement si la confiance dépasse un seuil (ex : 0.90). Puis on ré-entraîne.
+          </p>
+<pre class="code"><code>from sklearn.base import clone
+
+def self_training_pseudolabel(model, X_train, y_partial, threshold=0.90, max_iter=5):
+    y_work = y_partial.copy()
+    for it in range(max_iter):
+        labeled_mask = (y_work != -1)
+        unlabeled_mask = ~labeled_mask
+
+        # Si plus d'unlabeled -> stop
+        if np.sum(unlabeled_mask) == 0:
+            break
+
+        m = clone(model)
+        m.fit(X_train[labeled_mask], y_work[labeled_mask])
+
+        # Probas sur unlabeled
+        proba = m.predict_proba(X_train[unlabeled_mask])
+        conf = proba.max(axis=1)
+        pseudo = proba.argmax(axis=1)
+
+        # Prendre seulement les prédictions très confiantes
+        take = conf >= threshold
+        if np.sum(take) == 0:
+            # Rien de suffisamment confiant -> stop
+            break
+
+        # Remettre les pseudo-labels dans y_work
+        unl_idx = np.where(unlabeled_mask)[0]
+        y_work[unl_idx[take]] = pseudo[take]
+
+    # Modèle final
+    final = clone(model)
+    final.fit(X_train[y_work != -1], y_work[y_work != -1])
+    return final, y_work
+
+base_model = LogisticRegression(max_iter=300, random_state=42)
+st_model, y_after = self_training_pseudolabel(base_model, X_train_s, y_train_partial, threshold=0.90, max_iter=10)
+
+pred_st = st_model.predict(X_test_s)
+print("Self-training accuracy:", accuracy_score(y_test, pred_st))
+print("Confusion matrix:\n", confusion_matrix(y_test, pred_st))
+print(classification_report(y_test, pred_st, target_names=iris.target_names))</code></pre>
+
+          <p class="muted">
+            Analyse : si l’accuracy augmente vs baseline, c’est un gain SSL.
+            Mais attention : un gain peut venir d’une propagation d’erreurs si le seuil est trop bas.
+            D’où l’importance du seuil de confiance et d’un test indépendant.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.4 Label Propagation / Label Spreading</h3>
+          <p class="muted">
+            Méthodes graphes : propagation des labels via les voisinages.
+            Très liées à ce qu’on a vu en non supervisé (voisins, structure latente).
+          </p>
+<pre class="code"><code>from sklearn.semi_supervised import LabelSpreading
+
+# LabelSpreading accepte -1 pour non étiqueté
+lp = LabelSpreading(kernel="rbf", gamma=20, alpha=0.2, max_iter=50)
+lp.fit(X_train_s, y_train_partial)
+
+pred_lp = lp.predict(X_test_s)
+
+print("LabelSpreading accuracy:", accuracy_score(y_test, pred_lp))
+print("Confusion matrix:\n", confusion_matrix(y_test, pred_lp))
+print(classification_report(y_test, pred_lp, target_names=iris.target_names))</code></pre>
+
+          <p class="muted">
+            Analyse : si les voisinages sont cohérents, la propagation améliore la généralisation.
+            Si les classes se recouvrent localement (ex : Versicolor/Virginica), la propagation peut se tromper et diffuser l’erreur.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.5 Référence supervisée complète (si on “avait” tous les labels)</h3>
+          <p class="muted">
+            Ce modèle sert de référence : il représente la performance atteignable si l’annotation était complète.
+          </p>
+<pre class="code"><code>full = LogisticRegression(max_iter=300, random_state=42)
+full.fit(X_train_s, y_train)
+
+pred_full = full.predict(X_test_s)
+
+print("Supervisé complet accuracy:", accuracy_score(y_test, pred_full))
+print("Confusion matrix:\n", confusion_matrix(y_test, pred_full))
+print(classification_report(y_test, pred_full, target_names=iris.target_names))</code></pre>
+
+          <p class="muted">
+            Analyse : idéalement, SSL se rapproche du supervisé complet.
+            Sur Iris, comme le dataset est petit et propre, le gain SSL peut être limité — mais c’est pédagogique :
+            on observe concrètement dans quels cas SSL aide, et dans quels cas il apporte peu.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.6 Synthèse des résultats (lecture “projet”)</h3>
+          <ul class="list">
+            <li>Baseline (labels rares) = point de départ indispensable</li>
+            <li>Self-training : gain possible, mais sensible au seuil (risque d’erreurs)</li>
+            <li>LabelSpreading : exploite voisinages, efficace si structure stable</li>
+            <li>Supervisé complet = référence (borne haute si on avait annoté tout le train)</li>
+          </ul>
+          <p class="muted">
+            L’idée à retenir : le semi-supervisé n’est pas “magique”.
+            Il fonctionne si la structure géométrique des données est alignée avec les classes.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8 Pratique Weka -->
+    <section class="section" id="weka">
+      <div class="container">
+        <div class="section__head">
+          <h2>8) Complément Data Mining (Weka) — point de vue pédagogique</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Weka ne propose pas autant de méthodes SSL modernes que Python, mais il reste utile pour :
+          </p>
+          <ul class="list">
+            <li>comprendre le rôle des voisinages/structures via clustering + comparaison à la classe</li>
+            <li>tester rapidement des modèles supervisés avec peu d’instances étiquetées</li>
+            <li>illustrer l’impact des prétraitements (normalisation, PCA…)</li>
+          </ul>
+          <p class="muted">
+            Dans une logique “site pédagogique”, Weka sert ici de support d’expérimentation rapide,
+            complémentaire aux notebooks Python plus reproductibles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 Étude de cas Iris -->
+    <section class="section" id="iris">
+      <div class="container">
+        <div class="section__head">
+          <h2>9) Étude de cas Iris — interprétation et lien avec les chapitres précédents</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Iris est intéressant pour le SSL car il contient une structure relativement claire,
+            mais avec un recouvrement partiel entre deux espèces.
+            Cela permet de comprendre pourquoi le SSL peut :
+          </p>
+          <ul class="list">
+            <li>améliorer un modèle entraîné sur très peu de labels (si les pseudo-labels sont fiables)</li>
+            <li>échouer ou stagner (si les zones ambiguës dominent ou si les pseudo-labels sont faux)</li>
+          </ul>
+          <p>
+            Le lien avec le non supervisé est direct :
+            si la structure en clusters/voisinages est nette, le SSL a plus de chances de réussir.
+          </p>
+          <p class="muted">
+            Si tu vois déjà en non supervisé une confusion naturelle entre classes,
+            c’est un signal d’alerte : SSL doit être appliqué prudemment, avec seuils et validation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Exercices -->
+    <section class="section" id="exercices">
+      <div class="container">
+        <div class="section__head">
+          <h2>10) Exercices</h2>
+          <p class="muted">Objectif : vérifier compréhension + posture critique.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Citer et expliquer les 3 hypothèses centrales du semi-supervisé (continuité, cluster, manifold).
+              Donner un exemple où l’une d’elles est violée.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Pourquoi un seuil de confiance élevé est essentiel en pseudo-labeling ?
+              Que se passe-t-il si on le met trop bas ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Comparer baseline (labels rares) vs SSL vs supervisé complet.
+              Quelle conclusion tirer si SSL ne fait pas mieux que le baseline ?
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 Correction -->
+    <section class="section" id="correction">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            Continuité : points proches → labels proches ; Cluster : frontières dans les zones de faible densité ;
+            Manifold : données sur une variété de faible dimension.
+            Violation : si deux classes sont fortement mélangées localement (recouvrement important), continuité/cluster deviennent faibles.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            Un seuil trop bas introduit des pseudo-labels faux.
+            Le modèle apprend ces erreurs et les renforce (confirmation bias) → performances qui chutent ou deviennent instables.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Si SSL ne dépasse pas le baseline, cela peut signifier que :
+            (1) la structure non étiquetée n’est pas alignée avec les classes,
+            (2) les pseudo-labels sont trop bruités,
+            (3) la quantité de labels est trop faible pour initier correctement le processus.
+            Conclusion : SSL n’est pas automatique, il dépend du dataset.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 Quiz -->
+    <section class="section" id="quiz">
+      <div class="container">
+        <div class="panel">
+          <h2>Quiz — Semi-supervisé</h2>
+          <p class="muted">Réponds puis vérifie.</p>
+
+          <div class="quiz">
+            <p><strong>Q1.</strong> Le risque principal du pseudo-labeling est :</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Le manque de données non étiquetées</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="true">La propagation d’erreurs (confirmation bias)</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">L’impossibilité d’utiliser une matrice de confusion</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q2.</strong> Label Spreading exploite surtout :</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">Les voisinages/similarités entre observations</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">La récompense d’un environnement</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Un apprentissage uniquement sur labels</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q3.</strong> Pour évaluer un pipeline SSL de façon honnête, il faut :</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">Un test étiqueté indépendant</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Aucun label</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Uniquement une visualisation PCA</button>
+            </div>
+
+            <div class="quiz__actions" style="margin-top:14px;">
+              <button class="btn btn--primary quiz__check">Vérifier</button>
+              <button class="btn btn--ghost quiz__reset">Réinitialiser</button>
+            </div>
+            <p class="quiz__result muted"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="unsupervised.html">← Étape précédente : Non supervisé</a>
+          <a class="btn btn--primary" href="rl.html">Étape suivante : RL →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Apprentissage semi-supervisé (Iris)</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/quiz.js" defer></script>
+</body>
+</html>
+

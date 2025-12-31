@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Problème & Dataset — Iris</title>
+  <meta name="description" content="Définition du problème et présentation du dataset Iris dans un projet de machine learning." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header identique -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link active" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+        <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link" href="rl.html">RL</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Compréhension du problème et choix du dataset</h1>
+          <p class="muted">
+            Première étape du pipeline : définir la tâche de machine learning et choisir un jeu de données pertinent.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            Avant d’entraîner un modèle, il est indispensable de bien comprendre le problème à résoudre
+            et de sélectionner un dataset adapté. Cette étape conditionne l’ensemble du projet.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problématique -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Définition de la problématique</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Type de tâche</h3>
+            <p>
+              Le problème étudié consiste à prédire l’espèce d’une fleur à partir de mesures morphologiques.
+            </p>
+            <ul class="list">
+              <li>Entrées : longueur et largeur des sépales et pétales</li>
+              <li>Sortie : espèce de la fleur</li>
+              <li>Type : classification multiclasse</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Pourquoi ce problème ?</h3>
+            <p>
+              Ce type de tâche est représentatif de nombreux problèmes réels de classification
+              (reconnaissance d’objets, diagnostic, catégorisation).
+            </p>
+            <p class="muted">
+              Il permet de comparer facilement plusieurs algorithmes de machine learning
+              dans un cadre contrôlé.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dataset -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Présentation du dataset Iris</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Description générale</h3>
+            <p>
+              Le dataset Iris est un jeu de données classique en machine learning,
+              introduit par Ronald Fisher en 1936.
+            </p>
+            <ul class="list">
+              <li>150 observations</li>
+              <li>3 classes : Setosa, Versicolor, Virginica</li>
+              <li>4 variables numériques continues</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Variables</h3>
+            <ul class="list">
+              <li>Sepal length (cm)</li>
+              <li>Sepal width (cm)</li>
+              <li>Petal length (cm)</li>
+              <li>Petal width (cm)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Justification du choix</h3>
+          <p>
+            Le dataset Iris est volontairement simple, ce qui permet de se concentrer
+            sur la démarche méthodologique plutôt que sur la complexité des données.
+          </p>
+          <ul class="list">
+            <li>Dataset propre et équilibré</li>
+            <li>Facile à visualiser</li>
+            <li>Idéal pour illustrer le pipeline ML complet</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lien avec le pipeline -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Lien avec le pipeline Machine Learning</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            À ce stade du projet, le problème est clairement défini et le dataset est sélectionné.
+            Les étapes suivantes consisteront à analyser les données (EDA),
+            puis à les préparer avant l’entraînement des modèles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercices -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Exercices</h2>
+          <p class="muted">Objectif : vérifier la compréhension de la problématique et du dataset.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Identifier le type de problème traité par le dataset Iris.
+            </p>
+            <p class="muted">
+              → Indiquer s’il s’agit d’une classification ou d’une régression et justifier.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Citer les variables d’entrée et la variable cible du dataset Iris.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Expliquer pourquoi le dataset Iris est adapté à une première étude en machine learning.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Correction -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            Il s’agit d’un problème de classification multiclasse, car la variable cible
+            prend trois valeurs distinctes correspondant aux espèces de fleurs.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            Les variables d’entrée sont les quatre mesures morphologiques,
+            et la variable cible est l’espèce de la fleur.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Le dataset Iris est simple, équilibré et bien documenté,
+            ce qui le rend idéal pour comprendre les étapes fondamentales d’un projet ML.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="index.html">← Retour à l’accueil</a>
+          <a class="btn btn--primary" href="eda.html">Étape suivante : EDA →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Dataset Iris</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

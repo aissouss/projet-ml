@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reinforcement Learning — Chapitre complet</title>
+  <meta name="description" content="Chapitre complet sur le Reinforcement Learning : MDP, fonctions de valeur, DP/MC/TD, Q-learning/SARSA, n-step, traces, Dyna, policy gradients, actor-critic, DQN, environnements (GridWorld/FrozenLake/CartPole), étude de cas et pratique Python." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header identique -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+        <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link" href="semisupervised.html">Semi-supervisé</a>
+        <a class="nav__link active" href="rl.html">RL</a>
+        <a class="nav__link" href="deeplearning.html">Deep Learning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Apprentissage par renforcement (Reinforcement Learning)</h1>
+          <p class="muted">
+            Apprendre à agir dans le temps : un agent interagit avec un environnement et maximise une récompense cumulée.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            Le Reinforcement Learning (RL) est un paradigme différent du supervisé et du non supervisé.
+            Ici, on ne cherche pas à prédire une cible <em>y</em> sur un dataset fixe.
+            L’agent <strong>produit ses propres données</strong> en interagissant avec l’environnement, et apprend
+            <strong>une stratégie de décision</strong> qui maximise une récompense à long terme.
+          </p>
+          <p>
+            Le RL est particulièrement adapté quand :
+          </p>
+          <ul class="list">
+            <li>les décisions sont <strong>séquentielles</strong> (une action influence le futur)</li>
+            <li>la récompense est <strong>différée</strong> (on sait qu’on a bien agi plus tard)</li>
+            <li>il n’existe pas de dataset étiqueté exhaustif pour “la bonne action”</li>
+          </ul>
+          <p class="muted">
+            Point clé : en RL, “bien apprendre” signifie apprendre une politique robuste,
+            pas juste obtenir un score sur un test comme en supervisé.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 Concepts -->
+    <section class="section" id="concepts">
+      <div class="container">
+        <div class="section__head">
+          <h2>1) Concepts fondamentaux (définitions précises)</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li><strong>Agent</strong> : le décideur (algorithme) qui choisit des actions.</li>
+            <li><strong>Environnement</strong> : le système avec lequel l’agent interagit.</li>
+            <li><strong>État</strong> (<em>s</em>) : information sur la situation actuelle (ex : position dans une grille).</li>
+            <li><strong>Action</strong> (<em>a</em>) : choix possible à un instant (ex : haut/bas/gauche/droite).</li>
+            <li><strong>Récompense</strong> (<em>r</em>) : signal reçu après l’action (peut être positif, négatif ou nul).</li>
+            <li><strong>Politique</strong> (<em>π(a|s)</em>) : règle de décision (probabilité de choisir a dans s).</li>
+            <li><strong>Trajectoire</strong> : suite d’états/actions/récompenses au cours du temps.</li>
+            <li><strong>Épisode</strong> : une “partie” complète (début → terminal) dans un environnement épisodique.</li>
+          </ul>
+
+          <h3>Retour (reward cumulée) et facteur d’actualisation</h3>
+          <p>
+            Le RL vise à maximiser le <strong>retour</strong> :
+            somme des récompenses futures. Souvent on utilise un facteur <strong>γ</strong> (gamma) :
+            plus γ est proche de 1, plus l’agent prend en compte le long terme.
+          </p>
+          <p class="muted">
+            En pratique : γ trop faible peut rendre l’agent myope ; γ trop élevé peut rendre l’apprentissage plus difficile/instable.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 MDP -->
+    <section class="section" id="mdp">
+      <div class="container">
+        <div class="section__head">
+          <h2>2) Formalisation : MDP (Markov Decision Process)</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Un MDP est défini par <strong>(S, A, P, R, γ)</strong> :
+          </p>
+          <ul class="list">
+            <li><strong>S</strong> : ensemble des états</li>
+            <li><strong>A</strong> : ensemble des actions</li>
+            <li><strong>P(s'|s,a)</strong> : dynamique de transition (déterministe ou stochastique)</li>
+            <li><strong>R(s,a,s')</strong> : récompense associée</li>
+            <li><strong>γ</strong> : actualisation</li>
+          </ul>
+
+          <h3>Hypothèse de Markov</h3>
+          <p>
+            La propriété de Markov signifie que l’état actuel résume toute l’information utile :
+            le futur dépend de <strong>(s,a)</strong> et pas de l’historique complet.
+          </p>
+          <p class="muted">
+            Si on ne voit pas tout l’état (capteurs incomplets), on parle de POMDP.
+            Mais pour apprendre les bases du RL, le cadre MDP est le plus pédagogique.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Exploration/exploitation -->
+    <section class="section" id="explore">
+      <div class="container">
+        <div class="section__head">
+          <h2>3) Exploration vs exploitation (dilemme central)</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’agent doit choisir entre :
+          </p>
+          <ul class="list">
+            <li><strong>Exploiter</strong> : utiliser la meilleure action connue actuellement</li>
+            <li><strong>Explorer</strong> : tester d’autres actions pour découvrir mieux</li>
+          </ul>
+
+          <h3>ε-greedy (méthode simple et standard)</h3>
+          <p>
+            Avec probabilité <strong>ε</strong>, l’agent choisit une action aléatoire (exploration), sinon il choisit argmax (exploitation).
+            En général, ε diminue au fil du temps : on explore beaucoup au début, puis on stabilise la politique.
+          </p>
+
+          <h3>Autres stratégies (culture générale)</h3>
+          <ul class="list">
+            <li><strong>Softmax / Boltzmann</strong> : exploration proportionnelle aux valeurs Q.</li>
+            <li><strong>UCB</strong> : exploration guidée par l’incertitude (très utilisé en bandits).</li>
+            <li><strong>Optimism in the face of uncertainty</strong> : valeur initiale optimiste pour forcer l’exploration.</li>
+          </ul>
+
+          <p class="muted">
+            Une erreur classique : trop peu d’exploration → l’agent se bloque sur une politique médiocre.
+            Trop d’exploration → l’agent n’exploite jamais et n’apprend pas à stabiliser.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Valeur -->
+    <section class="section" id="value">
+      <div class="container">
+        <div class="section__head">
+          <h2>4) Fonctions de valeur : V(s) et Q(s,a)</h2>
+        </div>
+
+        <div class="panel">
+          <h3>V(s) : valeur d’un état</h3>
+          <p>
+            V(s) mesure la qualité d’être dans l’état s (retour cumulé attendu si on suit une politique π).
+          </p>
+
+          <h3>Q(s,a) : valeur d’une action</h3>
+          <p>
+            Q(s,a) mesure la qualité de prendre l’action a dans l’état s, puis de continuer selon la politique.
+            Beaucoup d’algorithmes apprennent directement Q, car la décision porte sur argmax Q(s,a).
+          </p>
+
+          <p class="muted">
+            Table Q : possible seulement si les états/actions sont discrets et pas trop nombreux.
+            Sinon on fait de l’approximation (réseaux neuronaux → Deep RL).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Panorama méthodes -->
+    <section class="section" id="panorama">
+      <div class="container">
+        <div class="section__head">
+          <h2>5) Panorama des méthodes RL (toutes les familles)</h2>
+          <p class="muted">
+            Comme pour ton non supervisé : on ne se limite pas à une seule méthode, on couvre l’essentiel avec une logique claire.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.1 Dynamic Programming (DP) — quand on connaît le modèle</h3>
+          <p>
+            Si on connaît <strong>P</strong> et <strong>R</strong> (modèle de l’environnement),
+            on peut calculer V/Q par des méthodes de programmation dynamique :
+          </p>
+          <ul class="list">
+            <li><strong>Policy Evaluation</strong> : évaluer une politique donnée</li>
+            <li><strong>Policy Iteration</strong> : évaluer + améliorer itérativement</li>
+            <li><strong>Value Iteration</strong> : itération directe vers la valeur optimale</li>
+          </ul>
+          <p class="muted">
+            Limite : dans la plupart des problèmes réels, on ne connaît pas P/R exactement → on passe à model-free.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.2 Monte Carlo (MC) — apprendre par épisodes complets</h3>
+          <p>
+            Les méthodes Monte Carlo estiment V/Q à partir de trajectoires complètes.
+            Avantage : pas besoin du modèle P/R.
+            Limite : il faut attendre la fin de l’épisode → plus lent quand les récompenses sont tardives.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.3 Temporal Difference (TD) — apprendre “en ligne”</h3>
+          <p>
+            Les méthodes TD combinent l’idée MC (pas besoin du modèle) et DP (bootstrap).
+            On met à jour dès qu’on observe (s, a, r, s’), sans attendre la fin de l’épisode.
+          </p>
+          <ul class="list">
+            <li><strong>TD(0)</strong> : mise à jour immédiate</li>
+            <li><strong>n-step TD</strong> : compromis entre court et long horizon</li>
+            <li><strong>Eligibility traces</strong> (TD(λ)) : attribuer le crédit aux états récents</li>
+          </ul>
+          <p class="muted">
+            C’est une base théorique importante : Q-learning et SARSA sont des méthodes TD.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.4 Méthodes value-based (apprendre Q)</h3>
+          <ul class="list">
+            <li><strong>SARSA</strong> (on-policy) : apprend la valeur de la politique suivie</li>
+            <li><strong>Q-learning</strong> (off-policy) : apprend la Q optimale en visant max Q(s',a')</li>
+            <li><strong>Expected SARSA</strong> : moyenne sous la policy au lieu d’un max brutal</li>
+          </ul>
+          <p class="muted">
+            Très pédagogique sur des environnements discrets : on visualise Q et la politique.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.5 Model-based RL (apprendre un modèle)</h3>
+          <p>
+            Au lieu d’apprendre directement à agir, on apprend un modèle de transition/récompense (P/R),
+            puis on planifie avec (DP) ou on simule des trajectoires.
+          </p>
+          <ul class="list">
+            <li><strong>Dyna-Q</strong> : Q-learning + planning via modèle appris</li>
+            <li><strong>+</strong> peut réduire le nombre d’interactions nécessaires</li>
+            <li><strong>-</strong> si le modèle appris est faux, l’agent planifie “sur du faux”</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>5.6 Policy-based & Actor-Critic (mention structurée)</h3>
+          <p>
+            Quand les actions sont continues ou quand on veut une policy stochastique,
+            on peut apprendre directement la policy (policy gradients).
+            Actor-Critic combine une policy (actor) et une valeur (critic).
+          </p>
+          <ul class="list">
+            <li><strong>REINFORCE</strong> : policy gradient simple (variance élevée)</li>
+            <li><strong>A2C/A3C</strong> : actor-critic</li>
+            <li><strong>PPO</strong> : stabilise l’entraînement (très utilisé)</li>
+          </ul>
+          <p class="muted">
+            On les mentionne ici pour le panorama, puis on les relie au Deep Learning (Deep RL).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.7 Deep RL (pont direct vers Deep Learning)</h3>
+          <p>
+            Quand l’espace d’états est grand/continu, on approxime Q ou la policy avec un réseau neuronal.
+          </p>
+          <ul class="list">
+            <li><strong>DQN</strong> : réseau pour approximer Q(s,a) (value-based)</li>
+            <li><strong>Policy Gradient / Actor-Critic</strong> : réseaux pour π et/ou V</li>
+          </ul>
+          <p class="muted">
+            Exemple typique : CartPole → DQN / actor-critic (car états continus).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Environnements (3) -->
+    <section class="section" id="envs">
+      <div class="container">
+        <div class="section__head">
+          <h2>6) Environnements classiques : GridWorld, FrozenLake, CartPole</h2>
+          <p class="muted">Tu m’as demandé d’en parler tous les trois, puis de choisir le plus pédagogique pour l’étude de cas.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>6.1 GridWorld (déterministe, discret)</h3>
+            <p>
+              Grille où l’agent se déplace vers un objectif. États discrets, actions discrètes, transitions simples.
+              C’est le meilleur support pour comprendre les mises à jour de Q.
+            </p>
+            <ul class="list">
+              <li>Compréhension pas à pas</li>
+              <li>Table Q visualisable</li>
+              <li>Politique facile à afficher</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>6.2 FrozenLake (stochastique)</h3>
+            <p>
+              Même logique de grille mais l’agent “glisse” : une action ne donne pas toujours le mouvement voulu.
+              On introduit la stochastique dans P(s'|s,a). Très bon pour comprendre l’incertitude.
+            </p>
+            <ul class="list">
+              <li>Transitions probabilistes</li>
+              <li>Apprentissage plus instable</li>
+              <li>Nécessite plus d’exploration/épisodes</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>6.3 CartPole (états continus)</h3>
+          <p>
+            Maintenir une tige en équilibre en poussant un chariot. États continus (position, vitesse, angle…).
+            Cela montre la limite des tables Q : on doit discrétiser (perte d’info) ou passer au Deep RL.
+          </p>
+          <ul class="list">
+            <li>États continus → table Q impraticable</li>
+            <li>Transition naturelle vers DQN / actor-critic</li>
+            <li>Très bon pont vers la page Deep Learning</li>
+          </ul>
+
+          <p class="muted">
+            Choix pour l’étude de cas pédagogique : <strong>GridWorld</strong> (le plus clair pour expliquer Q-learning “from scratch”).
+            FrozenLake et CartPole sont utilisés pour expliquer la progression de difficulté et le besoin du Deep RL.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Étude de cas : GridWorld + Q-learning -->
+    <section class="section" id="case">
+      <div class="container">
+        <div class="section__head">
+          <h2>7) Étude de cas principale : GridWorld (Q-learning from scratch)</h2>
+          <p class="muted">Objectif : comprendre l’algorithme, pas juste l’exécuter.</p>
+        </div>
+
+        <div class="panel">
+          <h3>7.1 Définition (états, actions, récompenses)</h3>
+          <p>
+            Grille 5×5. Start = (0,0), Goal = (4,4). Actions : haut/bas/gauche/droite.
+            Récompense : <strong>+1</strong> au goal, sinon petite pénalité <strong>-0.01</strong> par pas.
+          </p>
+          <p class="muted">
+            La pénalité de pas force l’agent à préférer les chemins courts.
+            C’est un reward shaping minimal (utile mais à manier avec prudence).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.2 Code : environnement + Q-learning</h3>
+<pre class="code"><code>import numpy as np
+
+class GridWorld:
+    def __init__(self, size=5, step_penalty=-0.01, goal_reward=1.0):
+        self.size = size
+        self.step_penalty = step_penalty
+        self.goal_reward = goal_reward
+        self.start = (0, 0)
+        self.goal = (size - 1, size - 1)
+        self.reset()
+
+    def reset(self):
+        self.pos = self.start
+        return self._state()
+
+    def _state(self):
+        return self.pos[0] * self.size + self.pos[1]
+
+    def step(self, action):
+        i, j = self.pos
+        if action == 0:   i = max(0, i - 1)          # up
+        elif action == 1: i = min(self.size - 1, i + 1)  # down
+        elif action == 2: j = max(0, j - 1)          # left
+        elif action == 3: j = min(self.size - 1, j + 1)  # right
+
+        self.pos = (i, j)
+        done = (self.pos == self.goal)
+        if done:
+            return self._state(), self.goal_reward, True
+        return self._state(), self.step_penalty, False
+
+
+def epsilon_greedy(Q, s, eps):
+    if np.random.rand() &lt; eps:
+        return np.random.randint(Q.shape[1])
+    return int(np.argmax(Q[s]))
+
+
+def q_learning(env, episodes=4000, alpha=0.1, gamma=0.99,
+               eps_start=1.0, eps_end=0.05, eps_decay=0.999):
+    n_states = env.size * env.size
+    n_actions = 4
+    Q = np.zeros((n_states, n_actions))
+    eps = eps_start
+    rewards = []
+
+    for ep in range(episodes):
+        s = env.reset()
+        done = False
+        total = 0.0
+
+        while not done:
+            a = epsilon_greedy(Q, s, eps)
+            s2, r, done = env.step(a)
+
+            # Q-learning (off-policy) :
+            # cible = r + gamma * max_a' Q(s',a')
+            td_target = r + gamma * np.max(Q[s2])
+            Q[s, a] = Q[s, a] + alpha * (td_target - Q[s, a])
+
+            s = s2
+            total += r
+
+        rewards.append(total)
+        eps = max(eps_end, eps * eps_decay)
+
+    return Q, rewards
+
+env = GridWorld()
+Q, rewards = q_learning(env)</code></pre>
+
+          <h3>Analyse (ce qu’il faut expliquer à l’oral)</h3>
+          <ul class="list">
+            <li>Au début, Q≈0 → l’agent ne “sait” rien, donc beaucoup d’exploration et d’épisodes mauvais.</li>
+            <li>La mise à jour TD “propage” l’information de la récompense vers les états précédents (bootstrap).</li>
+            <li>La pénalité de pas pousse la politique à réduire le nombre d’étapes.</li>
+            <li class="muted">Si ε décroît trop vite : exploration insuffisante → politique sous-optimale.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>7.3 Extraire la politique et vérifier un épisode greedy</h3>
+<pre class="code"><code>def policy_from_Q(Q, size):
+    arrows = {0:"↑", 1:"↓", 2:"←", 3:"→"}
+    pol = []
+    for i in range(size):
+        row = []
+        for j in range(size):
+            s = i*size + j
+            row.append(arrows[int(np.argmax(Q[s]))])
+        pol.append(row)
+    return pol
+
+pol = policy_from_Q(Q, env.size)
+for row in pol:
+    print(" ".join(row))
+
+def run_greedy_episode(env, Q, max_steps=50):
+    s = env.reset()
+    path = [s]
+    total = 0.0
+    for _ in range(max_steps):
+        a = int(np.argmax(Q[s]))
+        s, r, done = env.step(a)
+        path.append(s)
+        total += r
+        if done:
+            break
+    return done, total, path
+
+done, total, path = run_greedy_episode(env, Q)
+print("Done:", done, "Total reward:", total)
+print("Visited states:", path)</code></pre>
+
+          <p class="muted">
+            Analyse : si l’agent atteint régulièrement l’objectif en peu d’étapes, l’apprentissage a convergé.
+            Sinon : ajuster ε, α, γ ou les récompenses (attention au reward shaping).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Limites -->
+    <section class="section" id="limits">
+      <div class="container">
+        <div class="section__head">
+          <h2>8) Défis et limitations</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li><strong>Credit assignment</strong> : relier une récompense tardive aux bonnes actions passées.</li>
+            <li><strong>Sample inefficiency</strong> : besoin de nombreuses interactions pour apprendre.</li>
+            <li><strong>Instabilité</strong> : exploration, stochastique, hyperparamètres → résultats variables.</li>
+            <li><strong>Reward shaping</strong> : accélère parfois, mais peut créer des comportements “tricheurs”.</li>
+            <li><strong>Échelle</strong> : table Q impossible si l’espace d’états est énorme/continu → Deep RL.</li>
+          </ul>
+          <p class="muted">
+            Une page RL excellente n’essaie pas de faire croire que “tout marche facilement”.
+            Elle explique pourquoi c’est difficile et comment on contrôle ces difficultés.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 Exercices -->
+    <section class="section" id="exercices">
+      <div class="container">
+        <div class="section__head">
+          <h2>9) Exercices</h2>
+          <p class="muted">Objectif : vérifier compréhension + algorithmes + esprit critique.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Définir précisément un MDP (S, A, P, R, γ) et illustrer chacun des éléments sur GridWorld.
+            </p>
+          </div>
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Expliquer la différence entre MC et TD. Pourquoi TD est-il souvent plus “online” ?
+            </p>
+          </div>
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Q-learning vs SARSA : expliquer off-policy vs on-policy avec l’idée de l’action suivante.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Correction -->
+    <section class="section" id="correction">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            S = positions (i,j) ; A = {haut, bas, gauche, droite} ; P = transitions (déterministes ici) ;
+            R = +1 au goal, sinon -0.01 ; γ = importance du futur.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            Monte Carlo attend la fin d’un épisode pour estimer le retour → apprentissage plus lent quand les récompenses sont tardives.
+            TD met à jour en utilisant l’état suivant (bootstrap) → apprentissage “en ligne”, plus rapide mais parfois instable.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Q-learning (off-policy) utilise max Q(s',a') : il vise la meilleure action possible.
+            SARSA (on-policy) utilise l’action réellement choisie au prochain état : il apprend la politique effectivement suivie.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 Quiz -->
+    <section class="section" id="quiz">
+      <div class="container">
+        <div class="panel">
+          <h2>Quiz — RL</h2>
+          <p class="muted">Réponds puis vérifie.</p>
+
+          <div class="quiz">
+            <p><strong>Q1.</strong> Quelle est la différence clé entre RL et supervisé ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">En RL, l’agent apprend par interaction et récompense, pas via des labels directs</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">En RL, il n’y a jamais d’états</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">En supervisé, on ne fait jamais d’évaluation</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q2.</strong> TD signifie :</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">Temporal Difference : mise à jour en utilisant l’état suivant (bootstrap)</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Total Data : tout le dataset</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Tree Decision : arbres de décision</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q3.</strong> Q-learning est :</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">off-policy (cible = max Q(s',a'))</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">on-policy (cible = Q(s',a') réellement prise)</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">un algorithme de clustering</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q4.</strong> Pourquoi CartPole est un bon pont vers le Deep RL ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">États continus : une table Q devient impraticable → approximation par réseau</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Parce qu’il n’y a pas de récompense</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Parce qu’il n’y a pas d’actions</button>
+            </div>
+
+            <div class="quiz__actions" style="margin-top:14px;">
+              <button class="btn btn--primary quiz__check">Vérifier</button>
+              <button class="btn btn--ghost quiz__reset">Réinitialiser</button>
+            </div>
+            <p class="quiz__result muted"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="semisupervised.html">← Étape précédente : Semi-supervisé</a>
+          <a class="btn btn--primary" href="deeplearning.html">Étape suivante : Deep Learning →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Reinforcement Learning (RL)</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/quiz.js" defer></script>
+</body>
+</html>

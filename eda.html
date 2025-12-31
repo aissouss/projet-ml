@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analyse Exploratoire des Données (EDA) — Iris</title>
+  <meta name="description" content="Analyse exploratoire des données (EDA) appliquée au dataset Iris : statistiques, visualisations, interprétation." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link active" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Intro -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Analyse Exploratoire des Données (EDA)</h1>
+          <p class="muted">
+            Étape essentielle pour comprendre la structure des données avant tout entraînement de modèle.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’analyse exploratoire des données (Exploratory Data Analysis – EDA) permet d’examiner les données
+            afin d’en comprendre les caractéristiques principales, d’identifier d’éventuelles anomalies
+            et de formuler des hypothèses utiles pour la suite du projet.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Objectifs EDA -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Objectifs de l’EDA</h2>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Comprendre</h3>
+            <p>
+              Analyser la distribution des variables et leur plage de valeurs.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Détecter</h3>
+            <p>
+              Identifier valeurs manquantes, valeurs aberrantes ou déséquilibres.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Orienter</h3>
+            <p>
+              Guider les choix de prétraitement et de modèles.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistiques -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Statistiques descriptives</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Mesures classiques</h3>
+            <ul class="list">
+              <li>Moyenne</li>
+              <li>Médiane</li>
+              <li>Écart-type</li>
+              <li>Minimum et maximum</li>
+            </ul>
+            <p class="muted">
+              Ces indicateurs donnent une première vision globale des variables.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h3>Application au dataset Iris</h3>
+            <p>
+              Les quatre variables du dataset Iris sont continues et exprimées en centimètres.
+              Les plages de valeurs sont relativement proches, ce qui facilite l’apprentissage.
+            </p>
+            <p class="muted">
+              Aucune valeur manquante n’est présente dans ce dataset.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visualisation -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Visualisation des données</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Types de graphiques utilisés</h3>
+            <ul class="list">
+              <li>Histogrammes (distribution des variables)</li>
+              <li>Boxplots (dispersion et outliers)</li>
+              <li>Scatter plots (relations entre variables)</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Observations principales</h3>
+            <p>
+              Certaines variables, notamment les dimensions des pétales,
+              permettent de bien distinguer les espèces.
+            </p>
+            <p class="muted">
+              Cela suggère que le problème est bien séparable avec des modèles simples.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Corrélations -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Corrélations entre variables</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’analyse des corrélations permet d’identifier les relations entre les variables.
+            Dans le dataset Iris, on observe une forte corrélation entre la longueur et la largeur des pétales.
+          </p>
+          <p class="muted">
+            Ces informations sont utiles pour la sélection de variables et la compréhension du modèle.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lien pipeline -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Lien avec le pipeline Machine Learning</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Grâce à l’EDA, nous savons maintenant que les données sont propres,
+            bien distribuées et informatives.
+            La prochaine étape consiste à préparer les données pour l’apprentissage
+            (normalisation, encodage et séparation des ensembles).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercices -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Exercices</h2>
+          <p class="muted">Objectif : interpréter les résultats de l’EDA.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Pourquoi est-il important de réaliser une EDA avant d’entraîner un modèle ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Quelles variables du dataset Iris semblent les plus discriminantes pour la classification ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Quel impact une forte corrélation entre variables peut-elle avoir sur un modèle ?
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Correction -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            L’EDA permet de détecter des problèmes dans les données
+            et d’orienter les choix de prétraitement et de modèles,
+            évitant ainsi des erreurs coûteuses plus tard.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            Les dimensions des pétales sont les plus discriminantes,
+            car elles permettent de séparer plus clairement les espèces.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Une forte corrélation peut rendre certaines variables redondantes
+            et influencer le comportement de certains modèles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="dataset.html">← Étape précédente</a>
+          <a class="btn btn--primary" href="preprocessing.html">Étape suivante : Prétraitement →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — EDA (Dataset Iris)</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

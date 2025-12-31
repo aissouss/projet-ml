@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prétraitement des données — Iris</title>
+  <meta name="description" content="Prétraitement des données dans un projet de machine learning : nettoyage, normalisation, split train/test (dataset Iris)." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link active" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Intro -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Prétraitement des données</h1>
+          <p class="muted">
+            Étape clé du pipeline : transformer les données brutes en données exploitables par les modèles.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            Le prétraitement des données regroupe l’ensemble des opérations nécessaires
+            pour préparer les données avant l’apprentissage.
+            Même avec un dataset propre comme Iris, cette étape reste indispensable.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Objectifs -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Objectifs du prétraitement</h2>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Fiabiliser</h3>
+            <p>
+              Garantir que les données sont cohérentes et exploitables.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Harmoniser</h3>
+            <p>
+              Mettre les variables sur des échelles comparables.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Préparer</h3>
+            <p>
+              Adapter les données aux exigences des algorithmes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nettoyage -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Nettoyage des données</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Actions possibles</h3>
+            <ul class="list">
+              <li>Suppression ou imputation des valeurs manquantes</li>
+              <li>Détection des valeurs aberrantes</li>
+              <li>Vérification des types de variables</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Cas du dataset Iris</h3>
+            <p>
+              Le dataset Iris ne contient ni valeurs manquantes ni anomalies majeures.
+              Cette étape sert donc principalement à vérifier la qualité des données.
+            </p>
+            <p class="muted">
+              Dans un contexte réel, cette phase est souvent beaucoup plus lourde.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Normalisation -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Normalisation et standardisation</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Pourquoi normaliser ?</h3>
+            <p>
+              Certains algorithmes sont sensibles à l’échelle des variables
+              (k-NN, SVM, réseaux de neurones).
+            </p>
+            <ul class="list">
+              <li>Normalisation (min-max)</li>
+              <li>Standardisation (moyenne 0, variance 1)</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Application à Iris</h3>
+            <p>
+              Les variables du dataset Iris sont exprimées dans la même unité,
+              mais leurs plages de valeurs diffèrent.
+            </p>
+            <p class="muted">
+              Une standardisation est recommandée avant l’entraînement de certains modèles.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Séparation des données</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Les données sont généralement séparées en deux ensembles :
+          </p>
+          <ul class="list">
+            <li>Ensemble d’entraînement (train)</li>
+            <li>Ensemble de test</li>
+          </ul>
+          <p class="muted">
+            Cette séparation permet d’évaluer la capacité de généralisation du modèle.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Erreurs classiques -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Erreurs classiques à éviter</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li>Normaliser avant la séparation train/test (fuite de données)</li>
+            <li>Utiliser l’ensemble de test pendant l’entraînement</li>
+            <li>Ignorer l’impact du prétraitement sur les performances</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lien pipeline -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Lien avec le pipeline Machine Learning</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Une fois les données nettoyées, normalisées et séparées,
+            elles sont prêtes pour l’entraînement des modèles.
+            Le choix de l’algorithme dépendra maintenant du type de tâche identifié.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercices -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Exercices</h2>
+          <p class="muted">Objectif : comprendre l’impact du prétraitement.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Pourquoi la normalisation est-elle importante pour certains algorithmes ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Expliquer le rôle de la séparation train/test.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Citer une erreur fréquente liée au prétraitement et expliquer son impact.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Correction -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            La normalisation évite qu’une variable domine les autres
+            uniquement à cause de son échelle, ce qui améliore l’apprentissage.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            La séparation train/test permet d’évaluer la capacité du modèle
+            à généraliser sur des données jamais vues.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Normaliser avant le split provoque une fuite de données,
+            ce qui fausse les performances mesurées.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="eda.html">← Étape précédente</a>
+          <a class="btn btn--primary" href="supervised.html">Étape suivante : Apprentissage supervisé →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Prétraitement (Dataset Iris)</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

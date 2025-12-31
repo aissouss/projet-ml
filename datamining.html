@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Mining — Expérimentation et analyse</title>
+  <meta name="description"
+        content="Chapitre Data Mining : objectifs, outils (Weka, Sipina, Tangara), expérimentation pratique sur Iris, comparaison avec scikit-learn et analyse critique." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" href="index.html">
+      <span class="brand__logo">ML</span>
+      <span class="brand__text">Projet Machine Learning</span>
+    </a>
+
+    <button class="nav__toggle" id="navToggle">
+      <span class="nav__bar"></span>
+      <span class="nav__bar"></span>
+      <span class="nav__bar"></span>
+    </button>
+
+    <nav class="nav" id="navMenu">
+      <a class="nav__link" href="index.html">Accueil</a>
+      <a class="nav__link" href="dataset.html">Dataset</a>
+      <a class="nav__link" href="eda.html">EDA</a>
+      <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+      <a class="nav__link" href="supervised.html">Supervisé</a>
+      <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+      <a class="nav__link" href="datamining.html" class="active">Data Mining</a>
+      <a class="nav__link" href="semisupervised.html">Semi-supervisé</a>
+      <a class="nav__link" href="rl.html">RL</a>
+      <a class="nav__link" href="deeplearning.html">Deep Learning</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ================================================= -->
+<!-- INTRO -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h1>Data Mining</h1>
+      <p class="muted">
+        Expérimentation, visualisation et interprétation des données.
+      </p>
+    </div>
+
+    <div class="panel">
+      <p>
+        Le Data Mining regroupe un ensemble de techniques visant à
+        <strong>découvrir des structures, des règles et des relations</strong>
+        dans les données, souvent à l’aide d’outils interactifs.
+      </p>
+      <p>
+        Contrairement aux implémentations programmatiques (ex : scikit-learn),
+        les outils de data mining permettent une
+        <strong>exploration rapide</strong> et une
+        <strong>interprétation visuelle</strong> des résultats.
+      </p>
+      <p class="muted">
+        Dans ce projet, le Data Mining est utilisé comme
+        <strong>complément expérimental</strong>
+        aux méthodes de Machine Learning en Python.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- POSITIONNEMENT -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>1. Positionnement par rapport au Machine Learning</h2>
+    </div>
+
+    <div class="panel">
+      <ul class="list">
+        <li><strong>Machine Learning (Python)</strong> : contrôle fin, implémentation, reproductibilité</li>
+        <li><strong>Data Mining (outils)</strong> : rapidité, visualisation, interprétation</li>
+      </ul>
+
+      <p>
+        Les deux approches ne s’opposent pas :
+        le Data Mining permet de tester rapidement des hypothèses,
+        tandis que le Machine Learning permet une analyse approfondie et automatisée.
+      </p>
+
+      <p class="muted">
+        Le dataset Iris est utilisé ici pour assurer la cohérence
+        avec les autres chapitres du site.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- OUTILS -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>2. Outils de Data Mining utilisés</h2>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <h3>Weka</h3>
+        <p>
+          Plateforme complète pour le prétraitement,
+          la classification, le clustering et l’évaluation.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Sipina</h3>
+        <p>
+          Outil spécialisé dans les arbres de décision
+          et l’extraction de règles interprétables.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Tangara</h3>
+        <p>
+          Outil pédagogique pour visualiser et comprendre
+          les concepts de base du data mining.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- WEKA : CLASSIFICATION -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>3. Expérimentation avec Weka — Classification</h2>
+    </div>
+
+    <div class="panel">
+      <h3>3.1 Protocole expérimental</h3>
+      <ul class="list">
+        <li>Dataset : Iris (150 instances, 3 classes)</li>
+        <li>Attributs : 4 variables numériques</li>
+        <li>Validation : cross-validation 10-fold</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>3.2 Comparaison de classifieurs</h3>
+      <ul class="list">
+        <li>J48 (arbre de décision)</li>
+        <li>k-NN (IBk)</li>
+        <li>Naive Bayes</li>
+      </ul>
+
+      <p class="muted">
+        Weka permet de comparer rapidement les performances
+        sans écrire de code, ce qui est utile pour une première exploration.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>3.3 Analyse des résultats</h3>
+      <ul class="list">
+        <li>J48 fournit des règles facilement interprétables</li>
+        <li>k-NN obtient de bonnes performances mais dépend fortement de k</li>
+        <li>Naive Bayes est rapide mais repose sur une hypothèse d’indépendance</li>
+      </ul>
+
+      <p class="muted">
+        Les résultats confirment les observations faites
+        dans la page d’apprentissage supervisé en Python.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- WEKA : CLUSTERING -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>4. Weka — Clustering et exploration non supervisée</h2>
+    </div>
+
+    <div class="panel">
+      <h3>Algorithmes utilisés</h3>
+      <ul class="list">
+        <li>K-Means</li>
+        <li>EM (Expectation-Maximization)</li>
+      </ul>
+
+      <p>
+        Les clusters obtenus sont comparés aux vraies classes
+        afin d’évaluer la cohérence de la structure des données.
+      </p>
+
+      <p class="muted">
+        Cette étape complète directement l’analyse du chapitre Non Supervisé.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- SIPINA -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>5. Sipina — Arbres de décision et règles</h2>
+    </div>
+
+    <div class="panel">
+      <p>
+        Sipina est utilisé pour extraire des
+        <strong>règles de décision explicites</strong>
+        à partir du dataset Iris.
+      </p>
+
+      <h3>Exemple de règle</h3>
+      <p class="muted">
+        Si (petal length &lt; 2.45) → Iris-setosa
+      </p>
+
+      <p>
+        Ces règles permettent une interprétation directe,
+        contrairement à certains modèles plus complexes
+        comme les réseaux de neurones.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- TANGARA -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>6. Tangara — Approche pédagogique</h2>
+    </div>
+
+    <div class="panel">
+      <p>
+        Tangara est utilisé ici principalement pour
+        illustrer les concepts de classification et de clustering
+        de manière visuelle et intuitive.
+      </p>
+
+      <p class="muted">
+        Cet outil est moins puissant que Weka,
+        mais il facilite la compréhension des mécanismes de base.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- COMPARAISON -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>7. Comparaison avec scikit-learn</h2>
+    </div>
+
+    <div class="panel">
+      <ul class="list">
+        <li>Weka : rapide pour tester, peu de paramétrage</li>
+        <li>Sipina : excellent pour l’interprétation</li>
+        <li>scikit-learn : plus flexible et reproductible</li>
+      </ul>
+
+      <p>
+        Dans ce projet, le Data Mining a servi de
+        <strong>laboratoire d’exploration</strong>,
+        avant ou en complément des implémentations Python.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- LIMITES -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>8. Limites du Data Mining</h2>
+    </div>
+
+    <div class="panel">
+      <ul class="list">
+        <li>Moins adapté aux pipelines automatisés</li>
+        <li>Reproductibilité parfois limitée</li>
+        <li>Moins de contrôle sur l’optimisation fine</li>
+      </ul>
+
+      <p class="muted">
+        Ces limites expliquent pourquoi le Data Mining
+        est utilisé ici comme complément,
+        et non comme approche principale.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================= -->
+<!-- CONCLUSION -->
+<!-- ================================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>Conclusion — Rôle du Data Mining dans le projet</h2>
+    </div>
+
+    <div class="panel">
+      <p>
+        Le Data Mining permet d’explorer rapidement les données,
+        de visualiser des structures et d’extraire des règles interprétables.
+      </p>
+      <p class="muted">
+        Couplé au Machine Learning en Python,
+        il enrichit l’analyse globale du dataset Iris
+        et renforce la compréhension des modèles.
+      </p>
+    </div>
+
+    <div class="panel" style="display:flex; justify-content:space-between;">
+      <a class="btn btn--ghost" href="unsupervised.html">← Non supervisé</a>
+      <a class="btn btn--primary" href="semisupervised.html">Semi-supervisé →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p class="muted small">Projet Machine Learning — Data Mining</p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
+
+

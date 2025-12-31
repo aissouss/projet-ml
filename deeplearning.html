@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deep Learning — Réseaux de neurones</title>
+  <meta name="description" content="Chapitre complet Deep Learning : perceptron, MLP, backprop, fonctions d'activation, régularisation, CNN/RNN en panorama, autoencodeurs, étude de cas Iris (TensorFlow/Keras), limites et bonnes pratiques." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header identique -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+        <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link" href="semisupervised.html">Semi-supervisé</a>
+        <a class="nav__link" href="rl.html">RL</a>
+        <a class="nav__link active" href="deeplearning.html">Deep Learning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= HERO ================= -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Deep Learning (Réseaux de neurones)</h1>
+          <p class="muted">
+            Apprendre des représentations automatiquement grâce à des réseaux de neurones profonds.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            Le Deep Learning est une sous-catégorie du machine learning basée sur les réseaux de neurones.
+            Sa particularité est de pouvoir <strong>apprendre des représentations</strong> (features) directement à partir des données,
+            au lieu de dépendre uniquement de caractéristiques conçues manuellement.
+          </p>
+          <p>
+            Dans ce site, le Deep Learning sert à :
+          </p>
+          <ul class="list">
+            <li>montrer comment un <strong>MLP</strong> résout une classification (Iris)</li>
+            <li>introduire les notions clés : <strong>activation</strong>, <strong>backpropagation</strong>, <strong>loss</strong>, <strong>optimisation</strong></li>
+            <li>faire le pont avec le non supervisé via les <strong>autoencodeurs</strong></li>
+            <li>faire le pont avec le RL via le <strong>Deep RL</strong> (approximation de Q / policy)</li>
+          </ul>
+          <p class="muted">
+            Iris est un petit dataset : le but ici est pédagogique (comprendre), pas de battre des records.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 1) BASES ================= -->
+    <section class="section" id="bases">
+      <div class="container">
+        <div class="section__head">
+          <h2>1) Le neurone artificiel et le perceptron</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Un neurone calcule une combinaison linéaire puis applique une fonction d’activation :
+            <strong>z = w·x + b</strong> puis <strong>a = g(z)</strong>.
+            Le vecteur de poids <strong>w</strong> et le biais <strong>b</strong> sont appris.
+          </p>
+
+          <h3>Perceptron</h3>
+          <p>
+            Le perceptron est le cas le plus simple : un seul neurone pour faire de la classification linéaire.
+            Limite : il ne peut pas apprendre des séparations non linéaires.
+          </p>
+
+          <p class="muted">
+            Pour aller au-delà, on empile des couches → Multi-Layer Perceptron (MLP).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2) MLP ================= -->
+    <section class="section" id="mlp">
+      <div class="container">
+        <div class="section__head">
+          <h2>2) Réseau MLP (Multi-Layer Perceptron)</h2>
+          <p class="muted">Le MLP est le modèle de base du Deep Learning pour données tabulaires comme Iris.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Architecture</h3>
+          <ul class="list">
+            <li><strong>Couche d’entrée</strong> : reçoit les features (ex : 4 mesures Iris)</li>
+            <li><strong>Couches cachées</strong> : apprennent des représentations intermédiaires</li>
+            <li><strong>Couche de sortie</strong> : produit une probabilité par classe (softmax en multiclasse)</li>
+          </ul>
+
+          <h3>Fonctions d’activation (essentielles)</h3>
+          <ul class="list">
+            <li><strong>ReLU</strong> : très utilisée (simple et efficace)</li>
+            <li><strong>Sigmoïde</strong> : souvent en sortie binaire</li>
+            <li><strong>Tanh</strong> : alternative plus centrée</li>
+            <li><strong>Softmax</strong> : sortie multiclasse (probabilités)</li>
+          </ul>
+
+          <p class="muted">
+            Sans activation non linéaire, empiler des couches reviendrait à une simple transformation linéaire.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3) LOSS & OPTIM ================= -->
+    <section class="section" id="training">
+      <div class="container">
+        <div class="section__head">
+          <h2>3) Entraînement : loss, backpropagation, optimisation</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Fonction de perte (loss)</h3>
+          <p>
+            La loss mesure l’erreur entre les prédictions et la vérité terrain.
+            Pour la classification multiclasse, on utilise souvent la <strong>cross-entropy</strong>.
+          </p>
+
+          <h3>Backpropagation (idée, sans maths lourdes)</h3>
+          <p>
+            La backpropagation calcule le gradient de la loss par rapport aux poids du réseau
+            en appliquant la règle de dérivation en chaîne (chain rule).
+            Ensuite, les poids sont mis à jour pour réduire la loss.
+          </p>
+
+          <h3>Optimiseurs</h3>
+          <ul class="list">
+            <li><strong>SGD</strong> : simple, parfois plus lent</li>
+            <li><strong>Adam</strong> : très utilisé, converge souvent plus vite</li>
+          </ul>
+
+          <p class="muted">
+            Dans la pratique, on surveille la loss d’entraînement et de validation pour détecter le surapprentissage.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4) OVERFITTING & REG ================= -->
+    <section class="section" id="regularisation">
+      <div class="container">
+        <div class="section__head">
+          <h2>4) Surapprentissage et régularisation</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Les réseaux de neurones ont une grande capacité : ils peuvent surapprendre facilement,
+            surtout sur de petits datasets comme Iris.
+          </p>
+
+          <h3>Techniques classiques</h3>
+          <ul class="list">
+            <li><strong>Early stopping</strong> : arrêter quand la validation se dégrade</li>
+            <li><strong>Dropout</strong> : désactiver aléatoirement des neurones pendant l’entraînement</li>
+            <li><strong>L2 (weight decay)</strong> : pénaliser des poids trop grands</li>
+            <li><strong>Normalisation</strong> : standardiser les features (indispensable sur tabulaire)</li>
+          </ul>
+
+          <p class="muted">
+            L’objectif n’est pas d’avoir 99% sur train, mais un comportement stable sur des données nouvelles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5) GRANDES FAMILLES (PANORAMA) ================= -->
+    <section class="section" id="familles">
+      <div class="container">
+        <div class="section__head">
+          <h2>5) Panorama des architectures (culture générale structurée)</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>CNN (Convolutional Neural Networks)</h3>
+            <p>
+              Spécialisés pour les images : ils apprennent des filtres de convolution
+              (bords, textures, motifs) et exploitent la structure spatiale.
+            </p>
+            <p class="muted">Applications : classification d’images, détection d’objets, segmentation.</p>
+          </div>
+
+          <div class="panel">
+            <h3>RNN / LSTM / GRU</h3>
+            <p>
+              Modèles séquentiels : ils traitent des séries temporelles ou du texte.
+              Les LSTM/GRU gèrent mieux les dépendances longues.
+            </p>
+            <p class="muted">Applications : NLP, séries temporelles, audio.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Transformers (mention indispensable)</h3>
+          <p>
+            Les Transformers reposent sur l’attention (self-attention) et dominent aujourd’hui en NLP
+            et de plus en plus en vision. Ils sont très puissants mais demandent plus de données et de calcul.
+          </p>
+          <p class="muted">
+            Pour Iris, un Transformer n’est pas pertinent : MLP est largement suffisant (et plus pédagogique).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6) AUTOENCODERS ================= -->
+    <section class="section" id="autoencoders">
+      <div class="container">
+        <div class="section__head">
+          <h2>6) Autoencodeurs — pont avec le non supervisé et le semi-supervisé</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Un autoencodeur est un réseau entraîné à reconstruire son entrée :
+            il apprend une représentation compacte (latent space) sans labels.
+          </p>
+          <ul class="list">
+            <li><strong>Encodeur</strong> : X → z (compression)</li>
+            <li><strong>Décodeur</strong> : z → X̂ (reconstruction)</li>
+            <li><strong>Loss</strong> : erreur de reconstruction (MSE, etc.)</li>
+          </ul>
+
+          <h3>Pourquoi c’est utile ?</h3>
+          <ul class="list">
+            <li>Réduction de dimension non linéaire (alternative à PCA)</li>
+            <li>Détection d’anomalies (mauvaise reconstruction = atypique)</li>
+            <li>Représentation pour un petit classifieur supervisé (logique semi-supervisée)</li>
+          </ul>
+
+          <p class="muted">
+            Sur Iris, on peut visualiser l’espace latent en 2D pour comparer aux projections PCA/t-SNE.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7) PRATIQUE IRIS (Keras) ================= -->
+    <section class="section" id="practice">
+      <div class="container">
+        <div class="section__head">
+          <h2>7) Partie pratique — Iris avec TensorFlow/Keras</h2>
+          <p class="muted">
+            Deux mini-expériences : (1) MLP pour classification, (2) Autoencodeur pour représentation.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.1 MLP pour classification multiclasse</h3>
+<pre class="code"><code>import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# Données
+X, y = load_iris(return_X_y=True)
+
+# Split (stratifié) + scaling
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Modèle MLP
+model = keras.Sequential([
+    layers.Input(shape=(X_train.shape[1],)),
+    layers.Dense(32, activation="relu"),
+    layers.Dropout(0.2),
+    layers.Dense(16, activation="relu"),
+    layers.Dense(3, activation="softmax")
+])
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+early = keras.callbacks.EarlyStopping(
+    monitor="val_loss", patience=20, restore_best_weights=True
+)
+
+history = model.fit(
+    X_train, y_train,
+    validation_split=0.2,
+    epochs=300,
+    batch_size=16,
+    callbacks=[early],
+    verbose=0
+)
+
+loss, acc = model.evaluate(X_test, y_test, verbose=0)
+print("Test accuracy:", round(acc, 4))</code></pre>
+
+          <p class="muted">
+            Analyse attendue : Iris est petit → le MLP peut surapprendre.
+            Le dropout + early stopping stabilisent et donnent une performance correcte.
+            Le but est de comprendre l’entraînement, pas de “sur-optimiser”.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.2 Autoencodeur (réduction de dimension non linéaire)</h3>
+<pre class="code"><code>from tensorflow.keras import Model
+
+# Autoencodeur simple : latent 2D pour visualiser
+inp = layers.Input(shape=(X_train.shape[1],))
+h = layers.Dense(16, activation="relu")(inp)
+z = layers.Dense(2, activation="linear", name="latent")(h)  # latent 2D
+
+h2 = layers.Dense(16, activation="relu")(z)
+out = layers.Dense(X_train.shape[1], activation="linear")(h2)
+
+ae = Model(inp, out)
+ae.compile(optimizer=keras.optimizers.Adam(1e-3), loss="mse")
+
+early2 = keras.callbacks.EarlyStopping(monitor="val_loss", patience=30, restore_best_weights=True)
+
+ae.fit(
+    X_train, X_train,
+    validation_split=0.2,
+    epochs=500,
+    batch_size=16,
+    callbacks=[early2],
+    verbose=0
+)
+
+# Extraire l'encodeur (X -> z)
+encoder = Model(inp, z)
+Z_train = encoder.predict(X_train, verbose=0)
+Z_test = encoder.predict(X_test, verbose=0)
+
+print("Latent shape:", Z_train.shape)</code></pre>
+
+          <p class="muted">
+            Interprétation : si les classes se séparent bien dans l’espace latent 2D,
+            l’autoencodeur a capturé une structure utile.
+            Sinon, cela indique que la séparation n’est pas triviale ou que le modèle est trop simple.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 8) LIEN DEEP RL ================= -->
+    <section class="section" id="deeprl">
+      <div class="container">
+        <div class="section__head">
+          <h2>8) Lien direct avec le RL : Deep RL (idée clé)</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Dans ta page RL, on a vu que la table Q devient impossible quand l’espace d’états est grand ou continu (ex : CartPole).
+            Le Deep RL remplace la table par un réseau neuronal :
+          </p>
+          <ul class="list">
+            <li><strong>DQN</strong> : un réseau approxime Q(s,a)</li>
+            <li><strong>Actor-Critic</strong> : un réseau pour la policy (actor) + un réseau pour la valeur (critic)</li>
+          </ul>
+          <p class="muted">
+            Ici on ne code pas DQN en détail (ce serait un chapitre à part),
+            mais l’idée est essentielle : Deep Learning = approximation de fonctions complexes,
+            donc applicable au RL quand les états/actions ne sont plus discrets.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9) LIMITES ================= -->
+    <section class="section" id="limitations">
+      <div class="container">
+        <div class="section__head">
+          <h2>9) Défis et limitations du Deep Learning</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li><strong>Besoin en données</strong> : les réseaux profonds excellent surtout avec beaucoup de données</li>
+            <li><strong>Coût computationnel</strong> : entraînement parfois long (GPU utile)</li>
+            <li><strong>Surapprentissage</strong> : très fréquent sur petits datasets</li>
+            <li><strong>Interprétabilité</strong> : plus faible que certains modèles classiques</li>
+            <li><strong>Réglage</strong> : architecture, learning rate, batch size, régularisation</li>
+          </ul>
+          <p class="muted">
+            Pour Iris, les modèles classiques (SVM, RandomForest) peuvent être aussi bons voire meilleurs.
+            L’intérêt du deep learning ici est principalement pédagogique et pour préparer des cas plus complexes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 10) EXERCICES ================= -->
+    <section class="section" id="exercices">
+      <div class="container">
+        <div class="section__head">
+          <h2>Exercices</h2>
+          <p class="muted">Objectif : vérifier compréhension + pratique + esprit critique.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Expliquer la différence entre <em>perceptron</em> et <em>MLP</em>.
+              Pourquoi les activations non linéaires sont-elles indispensables ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Citer 3 techniques pour réduire le surapprentissage d’un réseau.
+              Dire dans quel cas elles sont particulièrement utiles.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Autoencodeur : quel est l’objectif d’entraînement ?
+              Citer deux usages possibles (hors reconstruction).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 11) CORRECTION ================= -->
+    <section class="section" id="correction">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            Le perceptron est un neurone unique : il apprend une séparation linéaire.
+            Le MLP empile plusieurs couches et, grâce aux activations non linéaires (ReLU/tanh),
+            il peut approximer des fonctions non linéaires.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            Dropout, early stopping, régularisation L2, réduction de la taille du réseau,
+            plus de données/augmentation (selon le type de données).
+            Sur un petit dataset (Iris), early stopping + dropout + L2 sont très utiles.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Un autoencodeur minimise l’erreur de reconstruction X → X̂.
+            Usages : réduction de dimension non linéaire, représentation pour un classifieur,
+            détection d’anomalies (mauvaise reconstruction), pré-entraînement.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= NAVIGATION ================= -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="rl.html">← Reinforcement Learning</a>
+          <a class="btn btn--primary" href="evaluation.html">Étape suivante : Évaluation →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Deep Learning</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
+

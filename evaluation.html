@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Évaluation et comparaison des modèles</title>
+  <meta name="description" content="Évaluation des modèles de machine learning : métriques, comparaison des approches et analyse des performances." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+        <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link" href="semisupervised.html">Semi-supervisé</a>
+        <a class="nav__link" href="rl.html">Renforcement</a>
+        <a class="nav__link" href="deeplearning.html">Deep Learning</a>
+        <a class="nav__link" href="datamining.html">Data Mining</a>
+        <a class="nav__link active" href="evaluation.html">Évaluation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Intro -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Évaluation et comparaison des approches</h1>
+          <p class="muted">
+            Dernière étape du pipeline : mesurer, comparer et interpréter les performances des modèles.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’évaluation est une étape essentielle d’un projet de machine learning.
+            Elle permet de mesurer la qualité d’un modèle, de comparer plusieurs approches
+            et de vérifier que les résultats obtenus sont réellement exploitables.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pourquoi evaluer -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Pourquoi évaluer un modèle ?</h2>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Mesurer</h3>
+            <p>Quantifier les performances du modèle à l’aide de métriques objectives.</p>
+          </div>
+
+          <div class="mini">
+            <h3>Comparer</h3>
+            <p>Choisir le modèle le plus adapté parmi plusieurs algorithmes.</p>
+          </div>
+
+          <div class="mini">
+            <h3>Généraliser</h3>
+            <p>Vérifier la capacité du modèle à fonctionner sur de nouvelles données.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metriques -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Métriques d’évaluation</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Classification</h3>
+            <ul class="list">
+              <li>Accuracy</li>
+              <li>Précision</li>
+              <li>Rappel</li>
+              <li>F1-score</li>
+              <li>Matrice de confusion</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Autres contextes</h3>
+            <ul class="list">
+              <li>Clustering : inertie, silhouette</li>
+              <li>Régression : MAE, MSE, RMSE</li>
+              <li>RL : récompense cumulée</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protocole -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Protocole d’évaluation</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li>Même dataset et mêmes features</li>
+            <li>Même prétraitement</li>
+            <li>Même séparation train / test ou validation croisée</li>
+            <li>Mêmes métriques</li>
+          </ul>
+          <p class="muted">
+            Toute différence de performance doit provenir du modèle,
+            et non d’un biais expérimental.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparaison globale -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Comparaison globale des approches</h2>
+        </div>
+
+        <div class="panel">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="padding:8px;">Approche</th>
+                <th style="padding:8px;">Objectif</th>
+                <th style="padding:8px;">Cas d’usage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:8px;">Supervisé</td>
+                <td style="padding:8px;">Prédiction</td>
+                <td style="padding:8px;">Classification / Régression</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">Non supervisé</td>
+                <td style="padding:8px;">Exploration</td>
+                <td style="padding:8px;">Segmentation, visualisation</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">Semi-supervisé</td>
+                <td style="padding:8px;">Amélioration</td>
+                <td style="padding:8px;">Peu de labels</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">Renforcement</td>
+                <td style="padding:8px;">Décision séquentielle</td>
+                <td style="padding:8px;">Agents, systèmes dynamiques</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tableau comparatif modèles -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Comparaison des modèles appliqués au dataset Iris</h2>
+        </div>
+
+        <div class="panel" style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="padding:8px;">Modèle</th>
+                <th style="padding:8px;">Type</th>
+                <th style="padding:8px;">Avantages</th>
+                <th style="padding:8px;">Limites</th>
+                <th style="padding:8px;">Pertinence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:8px;">Régression logistique</td>
+                <td style="padding:8px;">Supervisé</td>
+                <td style="padding:8px;">Interprétable, rapide</td>
+                <td style="padding:8px;">Frontières linéaires</td>
+                <td style="padding:8px;">Très adaptée</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">k-NN</td>
+                <td style="padding:8px;">Supervisé</td>
+                <td style="padding:8px;">Simple, intuitif</td>
+                <td style="padding:8px;">Sensible à l’échelle</td>
+                <td style="padding:8px;">Adaptée</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">SVM</td>
+                <td style="padding:8px;">Supervisé</td>
+                <td style="padding:8px;">Bonne généralisation</td>
+                <td style="padding:8px;">Paramétrage délicat</td>
+                <td style="padding:8px;">Très adaptée</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">K-Means</td>
+                <td style="padding:8px;">Non supervisé</td>
+                <td style="padding:8px;">Rapide</td>
+                <td style="padding:8px;">Clusters imposés</td>
+                <td style="padding:8px;">Exploratoire</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;">ANN</td>
+                <td style="padding:8px;">Deep Learning</td>
+                <td style="padding:8px;">Flexible</td>
+                <td style="padding:8px;">Surdimensionné</td>
+                <td style="padding:8px;">Peu pertinent ici</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analyse critique -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Analyse critique</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Le dataset Iris étant simple et bien structuré,
+            la majorité des modèles atteignent de très bonnes performances.
+            Cela limite la capacité à différencier finement les algorithmes.
+          </p>
+
+          <ul class="list">
+            <li>Les modèles simples sont suffisants</li>
+            <li>Le deep learning n’apporte pas de gain significatif</li>
+            <li>Les résultats ne sont pas directement généralisables</li>
+          </ul>
+
+          <p class="muted">
+            Sur un dataset réel, plus volumineux et bruité,
+            une validation plus poussée serait nécessaire.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Synthèse comparative -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>Synthèse comparative et choix des modèles</h2>
+      <p class="muted">
+        Interprétation globale des résultats et aide au choix du modèle.
+      </p>
+    </div>
+
+    <div class="panel">
+      <p>
+        Au-delà des métriques individuelles, l’évaluation permet d’identifier
+        des tendances générales et de guider le choix du modèle
+        en fonction du contexte et des contraintes du problème.
+      </p>
+
+      <h3>Lecture transversale des résultats</h3>
+      <ul class="list">
+        <li>
+          Les <strong>modèles supervisés classiques</strong> (régression logistique, SVM, k-NN)
+          obtiennent d’excellentes performances sur le dataset Iris,
+          grâce à sa structure simple et bien séparée.
+        </li>
+        <li>
+          Les <strong>méthodes non supervisées</strong> permettent de révéler la structure globale des données,
+          mais ne peuvent pas rivaliser avec les approches supervisées en termes de précision prédictive.
+        </li>
+        <li>
+          Le <strong>deep learning</strong>, bien que puissant,
+          apparaît ici comme surdimensionné :
+          il n’apporte pas de gain significatif par rapport à des modèles plus simples.
+        </li>
+      </ul>
+
+      <h3>Critères de choix d’un modèle</h3>
+      <ul class="list">
+        <li><strong>Performance</strong> : métriques élevées sur les données de test</li>
+        <li><strong>Interprétabilité</strong> : capacité à expliquer les décisions (ex : arbres, régression)</li>
+        <li><strong>Complexité</strong> : temps d’entraînement, paramétrage, robustesse</li>
+        <li><strong>Contexte métier</strong> : contraintes réelles et besoin d’explicabilité</li>
+      </ul>
+
+      <p class="muted">
+        Dans le cadre de ce projet, les modèles supervisés simples offrent
+        le meilleur compromis entre performance, interprétabilité et simplicité.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+   <!-- Exercices -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Exercices</h2>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Pourquoi est-il important d’utiliser un protocole d’évaluation commun ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Quelle métrique utiliseriez-vous pour un problème de classification déséquilibrée ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              Pourquoi un modèle très précis peut-il être peu interprétable ?
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Correction des exercices -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <h2>Correction des exercices</h2>
+    </div>
+
+    <div class="panel">
+      <h3>Exercice 1</h3>
+      <p>
+        Un protocole d’évaluation commun garantit que les performances comparées
+        proviennent uniquement des modèles et non de différences dans les données,
+        le prétraitement ou les métriques utilisées.
+      </p>
+
+      <h3>Exercice 2</h3>
+      <p>
+        Pour une classification déséquilibrée, il est préférable d’utiliser
+        des métriques comme le <strong>F1-score</strong>, la <strong>précision</strong>
+        et le <strong>rappel</strong>, plutôt que l’accuracy seule,
+        qui peut être trompeuse.
+      </p>
+
+      <h3>Exercice 3</h3>
+      <p>
+        Un modèle très précis peut être peu interprétable lorsqu’il est complexe
+        (par exemple un réseau de neurones profond),
+        car ses décisions reposent sur de nombreuses transformations internes
+        difficiles à expliquer.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+    <!-- Conclusion transition -->
+    <section class="section">
+      <div class="container">
+        <div class="panel">
+          <p>
+            Cette phase d’évaluation permet de conclure le pipeline de machine learning
+            et de tirer des enseignements globaux sur les approches étudiées.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between;">
+          <a class="btn btn--ghost" href="datamining.html">← Étape précédente</a>
+          <a class="btn btn--primary" href="conclusion.html">Conclusion générale →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Évaluation & Comparaison</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

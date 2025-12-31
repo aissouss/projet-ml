@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apprentissage supervisé — Iris</title>
+  <meta name="description" content="Chapitre complet sur l'apprentissage supervisé : concepts, algorithmes, évaluation et pratique Python (Iris) avec analyse détaillée." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header identique -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link active" href="supervised.html">Supervisé</a>
+        <a class="nav__link" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link" href="semisupervised.html">Semi-supervisé</a>
+        <a class="nav__link" href="rl.html">RL</a>
+        <a class="nav__link" href="deeplearning.html">Deep Learning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Apprentissage supervisé</h1>
+          <p class="muted">
+            Objectif : apprendre à prédire une sortie (label) à partir d’exemples étiquetés. Étude de cas : classification des espèces sur Iris.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’apprentissage supervisé est le cadre le plus “classique” en machine learning.
+            On dispose d’un ensemble d’exemples <strong>étiquetés</strong> : pour chaque observation <em>X</em>,
+            on connaît la sortie <em>y</em> (la “vérité terrain”).
+            Le modèle apprend une fonction <strong>f(X) → y</strong> capable de généraliser à de nouvelles données.
+          </p>
+          <p>
+            Dans ce projet, la problématique est une <strong>classification multiclasse</strong> :
+            prédire l’espèce (<em>Setosa / Versicolor / Virginica</em>) à partir de 4 mesures morphologiques.
+          </p>
+          <p class="muted">
+            Attention : un modèle supervisé n’est pas “bon” parce qu’il est complexe.
+            Il est bon s’il <strong>généralise</strong> : performance stable sur des données jamais vues.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 Concepts -->
+    <section class="section" id="concepts">
+      <div class="container">
+        <div class="section__head">
+          <h2>1) Concepts fondamentaux</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Données, labels et objectif</h3>
+          <ul class="list">
+            <li><strong>X</strong> : variables d’entrée (features), ici les mesures des sépales/pétales</li>
+            <li><strong>y</strong> : variable cible (label), ici l’espèce</li>
+            <li><strong>f</strong> : fonction apprise (modèle) qui approxime la relation entre X et y</li>
+          </ul>
+
+          <h3>Généralisation</h3>
+          <p>
+            Le cœur du supervisé est la <strong>généralisation</strong> :
+            un modèle doit être performant sur des données inconnues, pas seulement sur le dataset d’entraînement.
+            C’est pourquoi on sépare généralement les données en :
+          </p>
+          <ul class="list">
+            <li><strong>Train</strong> : apprentissage</li>
+            <li><strong>Test</strong> : évaluation finale, jamais utilisé pendant l’apprentissage</li>
+          </ul>
+
+          <h3>Sur-apprentissage (overfitting) et sous-apprentissage (underfitting)</h3>
+          <p>
+            - <strong>Underfitting</strong> : modèle trop simple → n’apprend pas la structure<br />
+            - <strong>Overfitting</strong> : modèle trop flexible → mémorise le train et échoue en généralisation
+          </p>
+          <p class="muted">
+            L’enjeu d’un bon modèle supervisé est d’atteindre le meilleur compromis entre biais et variance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Positionnement -->
+    <section class="section" id="positionnement">
+      <div class="container">
+        <div class="section__head">
+          <h2>2) Positionnement par rapport aux autres approches</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li><strong>Supervisé</strong> : on apprend à prédire grâce aux labels → objectif clair + métriques objectives.</li>
+            <li><strong>Non supervisé</strong> : pas de labels → on explore la structure (clusters, PCA…) sans notion de “bonne réponse”.</li>
+            <li><strong>Semi-supervisé</strong> : peu de labels + beaucoup de données non étiquetées → utile quand annoter coûte cher.</li>
+            <li><strong>RL</strong> : apprentissage par interaction et récompense (décision séquentielle).</li>
+          </ul>
+          <p class="muted">
+            Dans le pipeline Iris, on commence par le supervisé car la tâche finale est prédictive (classification).
+            Le non supervisé viendra ensuite comme outil d’analyse/compréhension complémentaire.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Applications -->
+    <section class="section" id="applications">
+      <div class="container">
+        <div class="section__head">
+          <h2>3) Domaines d’application</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Classification</h3>
+            <ul class="list">
+              <li>Diagnostic médical (maladie / pas maladie)</li>
+              <li>Filtrage spam / non-spam</li>
+              <li>Reconnaissance d’objets / catégories</li>
+              <li>Détection de fraude (fraude / normal)</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Régression</h3>
+            <ul class="list">
+              <li>Prédiction de prix (immobilier, produits)</li>
+              <li>Prévision de consommation</li>
+              <li>Prévision de séries temporelles (avec précautions)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Place dans ce projet (Iris)</h3>
+          <p>
+            Iris est un excellent dataset pédagogique pour comparer plusieurs algorithmes supervisés
+            dans un cadre contrôlé : peu de features, classes équilibrées, séparation partielle entre espèces.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Défis -->
+    <section class="section" id="defis">
+      <div class="container">
+        <div class="section__head">
+          <h2>4) Défis et limitations</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Qualité des données</h3>
+          <ul class="list">
+            <li>Labels bruités / erronés → modèle apprend des erreurs</li>
+            <li>Variables mal échelonnées → certains algos deviennent instables (k-NN, SVM…)</li>
+            <li>Données insuffisantes → modèle sur-apprend</li>
+          </ul>
+
+          <h3>Choix du modèle et des hyperparamètres</h3>
+          <p>
+            Deux modèles peuvent donner de bons scores mais avoir des propriétés très différentes :
+            interprétabilité, robustesse, sensibilité au bruit, coût de calcul.
+          </p>
+
+          <h3>Généralisation et validation</h3>
+          <p class="muted">
+            Une erreur fréquente est de “tuner” sur le test. Le test doit rester une évaluation finale.
+            Pour choisir des hyperparamètres, on utilise validation croisée ou un ensemble de validation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Algorithmes -->
+    <section class="section" id="algorithmes">
+      <div class="container">
+        <div class="section__head">
+          <h2>5) Algorithmes supervisés (explications détaillées)</h2>
+          <p class="muted">On présente l’idée, les hypothèses, les points forts, les limites, et le lien avec Iris.</p>
+        </div>
+
+        <div class="panel">
+          <h3>5.1 Régression logistique (classification)</h3>
+          <p>
+            Malgré son nom, la régression logistique est un modèle de <strong>classification</strong>.
+            Elle apprend une frontière de décision (linéaire) en modélisant la probabilité d’appartenir à une classe.
+            En multiclasse, on utilise souvent une stratégie “one-vs-rest” ou une version multinomiale.
+          </p>
+          <ul class="list">
+            <li><strong>Hypothèse</strong> : relation (approximativement) linéaire dans l’espace des features</li>
+            <li><strong>+</strong> interprétable, rapide, bon baseline</li>
+            <li><strong>-</strong> peut sous-performer si la frontière est non linéaire</li>
+          </ul>
+          <p class="muted">
+            Sur Iris, elle fonctionne souvent très bien car une partie de la séparation est presque linéaire.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.2 k-NN (k plus proches voisins)</h3>
+          <p>
+            k-NN est un modèle basé sur la similarité : pour une nouvelle observation,
+            on regarde les <em>k</em> points d’entraînement les plus proches, puis on vote.
+            Il n’apprend pas une formule explicite : la “connaissance” est dans les données.
+          </p>
+          <ul class="list">
+            <li><strong>Hypothèse</strong> : les points proches ont souvent le même label</li>
+            <li><strong>+</strong> simple, efficace si structure locale claire</li>
+            <li><strong>-</strong> sensible à l’échelle → standardisation obligatoire ; coûteux à grande échelle</li>
+          </ul>
+          <p class="muted">
+            Sur Iris, k-NN est souvent excellent car les espèces forment des “voisinages” relativement cohérents.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.3 SVM (Support Vector Machines)</h3>
+          <p>
+            Les SVM cherchent une frontière maximisant la marge entre classes.
+            Avec un noyau (kernel), elles peuvent apprendre des frontières non linéaires.
+          </p>
+          <ul class="list">
+            <li><strong>+</strong> très performant sur petits/moyens datasets</li>
+            <li><strong>-</strong> nécessite un choix d’hyperparamètres (C, gamma, kernel) ; sensible au scaling</li>
+          </ul>
+          <p class="muted">
+            Iris est typiquement un dataset où un SVM (RBF) peut atteindre des scores très élevés.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>5.4 Arbre de décision</h3>
+          <p>
+            Un arbre découpe l’espace des features en règles successives (“si petal length &lt; ... alors ...”).
+            Il est très interprétable mais peut sur-apprendre si non régularisé.
+          </p>
+          <ul class="list">
+            <li><strong>+</strong> interprétabilité, gère non-linéarités et interactions</li>
+            <li><strong>-</strong> sur-apprentissage fréquent sans contraintes (profondeur, min_samples...)</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>5.5 Random Forest</h3>
+          <p>
+            Une forêt aléatoire combine plusieurs arbres entraînés sur des échantillons et sous-ensembles de variables.
+            Cela réduit la variance et améliore la robustesse.
+          </p>
+          <ul class="list">
+            <li><strong>+</strong> robuste, performant, moins de sur-apprentissage qu’un arbre seul</li>
+            <li><strong>-</strong> moins interprétable qu’un arbre unique ; paramètres à régler</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Évaluation -->
+    <section class="section" id="evaluation">
+      <div class="container">
+        <div class="section__head">
+          <h2>6) Évaluation des modèles supervisés</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Métriques principales</h3>
+          <ul class="list">
+            <li><strong>Accuracy</strong> : proportion de prédictions correctes (peut être trompeuse si classes déséquilibrées)</li>
+            <li><strong>Matrice de confusion</strong> : détail des erreurs par classe</li>
+            <li><strong>Precision / Recall</strong> : utiles si l’erreur n’a pas le même coût selon la classe</li>
+            <li><strong>F1-score</strong> : compromis precision/recall</li>
+          </ul>
+
+          <h3>Validation croisée</h3>
+          <p>
+            Pour estimer la généralisation et choisir des hyperparamètres, on utilise souvent la validation croisée (k-fold),
+            car elle réduit la dépendance à un seul découpage train/test.
+          </p>
+          <p class="muted">
+            Le test final doit rester “intouchable” pour éviter un biais d’optimisation sur le test.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Pratique Python -->
+    <section class="section" id="pratique">
+      <div class="container">
+        <div class="section__head">
+          <h2>7) Partie pratique — Python (scikit-learn) sur Iris</h2>
+          <p class="muted">
+            Protocole : chargement Iris → split → standardisation → entraînement modèles → comparaison → analyse.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.1 Chargement, split, standardisation</h3>
+<pre class="code"><code>import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+iris = load_iris()
+X, y = iris.data, iris.target
+
+# Split stratifié : on conserve la proportion de classes
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+
+# Standardisation (utile pour k-NN et SVM, et souvent bénéfique en général)
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s = scaler.transform(X_test)</code></pre>
+          <p class="muted">
+            Analyse : la standardisation est indispensable pour les algorithmes basés sur des distances (k-NN, SVM),
+            sinon une variable à grande échelle peut dominer les calculs.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.2 Entraîner plusieurs modèles et comparer</h3>
+<pre class="code"><code>from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+models = {
+    "LogReg": LogisticRegression(max_iter=200, random_state=42),
+    "kNN(k=5)": KNeighborsClassifier(n_neighbors=5),
+    "SVM(RBF)": SVC(kernel="rbf", C=2.0, gamma="scale", random_state=42),
+    "Tree": DecisionTreeClassifier(max_depth=4, random_state=42),
+    "RF": RandomForestClassifier(n_estimators=200, random_state=42)
+}
+
+results = {}
+for name, model in models.items():
+    # Pour LogReg / kNN / SVM on utilise les données standardisées
+    if name in ["LogReg", "kNN(k=5)", "SVM(RBF)"]:
+        model.fit(X_train_s, y_train)
+        preds = model.predict(X_test_s)
+    else:
+        model.fit(X_train, y_train)
+        preds = model.predict(X_test)
+
+    acc = accuracy_score(y_test, preds)
+    results[name] = acc
+
+print("Accuracies:", results)</code></pre>
+
+          <p class="muted">
+            Analyse : Iris est relativement “facile”, donc plusieurs modèles atteignent souvent des scores élevés.
+            Le point important n’est pas seulement le score, mais la compréhension des erreurs (matrice de confusion),
+            et le lien avec la structure des données (recouvrement entre certaines espèces).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.3 Rapport détaillé pour le meilleur modèle</h3>
+          <p class="muted">
+            Exemple : on prend SVM (souvent très performant sur Iris) et on analyse précisément les erreurs.
+          </p>
+<pre class="code"><code># Exemple avec SVM
+best = models["SVM(RBF)"]
+best.fit(X_train_s, y_train)
+preds = best.predict(X_test_s)
+
+print("Accuracy:", accuracy_score(y_test, preds))
+print("Confusion matrix:\n", confusion_matrix(y_test, preds))
+print("\nClassification report:\n", classification_report(y_test, preds, target_names=iris.target_names))</code></pre>
+          <p class="muted">
+            Analyse : si des erreurs apparaissent, elles concernent généralement les deux espèces les plus proches.
+            Cela correspond à ce qu’on observe aussi en non supervisé : zones de recouvrement morphologique.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.4 Validation croisée (option recommandée)</h3>
+<pre class="code"><code>from sklearn.model_selection import cross_val_score
+
+svm = SVC(kernel="rbf", C=2.0, gamma="scale", random_state=42)
+scores = cross_val_score(svm, scaler.fit_transform(X), y, cv=5)
+
+print("CV scores:", scores)
+print("CV mean:", scores.mean(), " / std:", scores.std())</code></pre>
+          <p class="muted">
+            Analyse : la validation croisée donne une estimation plus robuste de la généralisation,
+            et évite de dépendre d’un seul split train/test.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8 Étude de cas Iris -->
+    <section class="section" id="iris">
+      <div class="container">
+        <div class="section__head">
+          <h2>8) Étude de cas — Iris : interprétation “projet”</h2>
+          <p class="muted">Objectif : relier performances, erreurs et structure des données.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Ce que montrent les modèles supervisés</h3>
+          <ul class="list">
+            <li>Certains séparateurs (SVM, k-NN, RF) atteignent souvent des scores très élevés.</li>
+            <li>Les erreurs résiduelles (quand elles existent) se concentrent souvent sur des classes proches.</li>
+            <li>Les features “pétales” sont généralement plus discriminantes que les “sépales”.</li>
+          </ul>
+
+          <h3>Ce que cela signifie dans notre pipeline</h3>
+          <p>
+            Le supervisé répond à la question “prédire l’espèce”.
+            Mais l’analyse des erreurs est essentielle : elle explique <strong>où</strong> le modèle hésite,
+            et pourquoi la structure des données peut induire des confusions.
+            C’est précisément pour approfondir cette compréhension qu’on enchaîne ensuite avec la page
+            <strong>Non supervisé</strong> (clustering / PCA), afin de voir si les recouvrements apparaissent naturellement.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 Exercices -->
+    <section class="section" id="exercices">
+      <div class="container">
+        <div class="section__head">
+          <h2>9) Exercices</h2>
+          <p class="muted">Objectif : consolider théorie + pratique + esprit critique.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Expliquer la différence entre underfitting et overfitting, et donner une manière concrète de réduire chacun des deux.
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Pourquoi la standardisation est-elle indispensable pour k-NN et SVM ? Que se passe-t-il si on ne la fait pas ?
+            </p>
+          </div>
+
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              En observant une matrice de confusion, comment détecter que deux classes sont difficiles à séparer ?
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Correction -->
+    <section class="section" id="correction">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            Underfitting : modèle trop simple (biais élevé) → augmenter la capacité (features, modèle plus flexible).
+            Overfitting : modèle trop complexe (variance élevée) → régularisation, plus de données, validation croisée,
+            réduire profondeur (arbres), ajuster C/gamma (SVM), etc.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            k-NN et SVM utilisent des distances : si une variable a une échelle plus grande, elle domine.
+            Sans standardisation, les voisins et la marge sont calculés de manière biaisée → performance dégradée.
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            Une matrice de confusion montre des confusions fortes quand deux classes s’échangent des erreurs :
+            beaucoup de vrais A prédits B et beaucoup de vrais B prédits A.
+            Cela traduit souvent un recouvrement des distributions dans l’espace des features.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 Quiz -->
+    <section class="section" id="quiz">
+      <div class="container">
+        <div class="panel">
+          <h2>Quiz — Supervisé</h2>
+          <p class="muted">Réponds puis vérifie.</p>
+
+          <div class="quiz">
+            <p><strong>Q1.</strong> Pourquoi séparer train et test ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">Pour mesurer la généralisation sur des données jamais vues</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Pour rendre le modèle plus rapide</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Pour éviter d’utiliser des features</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q2.</strong> Quel algorithme est très sensible à l’échelle des variables ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">k-NN</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Arbre de décision (moins sensible)</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Random Forest (moins sensible)</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q3.</strong> À quoi sert la matrice de confusion ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="false">À entraîner le modèle</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="true">À analyser les erreurs par classe</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">À standardiser les données</button>
+            </div>
+
+            <div class="quiz__actions" style="margin-top:14px;">
+              <button class="btn btn--primary quiz__check">Vérifier</button>
+              <button class="btn btn--ghost quiz__reset">Réinitialiser</button>
+            </div>
+            <p class="quiz__result muted"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <section class="section">
+      <div class="container">
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="btn btn--ghost" href="preprocessing.html">← Étape précédente : Prétraitement</a>
+          <a class="btn btn--primary" href="unsupervised.html">Étape suivante : Non supervisé →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Apprentissage supervisé (Iris)</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/quiz.js" defer></script>
+</body>
+</html>
+
+
+
+

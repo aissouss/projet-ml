@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Site Pédagogique — Machine Learning</title>
+  <meta name="description" content="Site pédagogique structuré comme un projet ML complet : dataset, EDA, prétraitement, modèles, évaluation, RL, Deep Learning, Data Mining." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html" aria-label="Accueil">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu" aria-label="Navigation principale">
+        <a class="nav__link" href="#intro">Intro</a>
+        <a class="nav__link" href="#objectif">Objectif</a>
+        <a class="nav__link" href="#pipeline">Pipeline</a>
+        <a class="nav__link" href="#sections">Sections</a>
+        <a class="nav__link" href="#ressources">Ressources</a>
+        
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main>
+    <section class="hero">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="badge">Site pédagogique • ML • DL • Data Mining • RL</p>
+          <h1>Du cours au vrai projet : un pipeline Machine Learning complet</h1>
+          <p class="lead">
+            Ce site organise les notions (supervisé, non supervisé, semi-supervisé, renforcement, deep learning)
+            comme les étapes d’un projet réel : dataset → EDA → prétraitement → modèles → évaluation → analyse.
+          </p>
+
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#sections">Voir le plan du site</a>
+            <a class="btn btn--ghost" href="#intro">Lire l’introduction</a>
+          </div>
+
+          <div class="hero__stats" aria-label="Points clés">
+            <div class="stat">
+              <div class="stat__kpi">9</div>
+              <div class="stat__label">Étapes projet</div>
+            </div>
+            <div class="stat">
+              <div class="stat__kpi">5</div>
+              <div class="stat__label">Approches ML</div>
+            </div>
+            <div class="stat">
+              <div class="stat__kpi">3</div>
+              <div class="stat__label">Outils Data Mining</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__card">
+          <div class="card">
+            <div class="card__header">
+              <h2>Sommaire rapide</h2>
+              <p class="muted">Accès direct aux grandes parties</p>
+            </div>
+
+            <div class="card__body">
+              <a class="card__item" href="dataset.html">
+                <span>1) Problème & Dataset</span>
+                <span class="pill">Start</span>
+              </a>
+              <a class="card__item" href="eda.html">
+                <span>2) Analyse exploratoire (EDA)</span>
+                <span class="pill">EDA</span>
+              </a>
+              <a class="card__item" href="preprocessing.html">
+                <span>3) Prétraitement</span>
+                <span class="pill">Prep</span>
+              </a>
+              <a class="card__item" href="supervised.html">
+                <span>4) Apprentissage supervisé</span>
+                <span class="pill">Sup</span>
+              </a>
+              <a class="card__item" href="unsupervised.html">
+                <span>5) Apprentissage non supervisé</span>
+                <span class="pill">Unsup</span>
+              </a>
+              <a class="card__item" href="semisupervised.html">
+                <span>6) Apprentissage semi-supervisé</span>
+                <span class="pill">Semi</span>
+              </a>
+              <a class="card__item" href="rl.html">
+                <span>7) Apprentissage par renforcement</span>
+                <span class="pill">RL</span>
+              </a>
+              <a class="card__item" href="deeplearning.html">
+                <span>8) Deep Learning</span>
+                <span class="pill">DL</span>
+              </a>
+              <a class="card__item" href="datamining.html">
+                <span>9) Data Mining (Weka/Tangara/Sipina)</span>
+                <span class="pill">DM</span>
+              </a>
+              <a class="card__item" href="evaluation.html">
+                <span>Évaluation & Comparaisons</span>
+                <span class="pill">Eval</span>
+              </a>
+              <a class="card__item" href="conclusion.html">
+                <span>Conclusion</span>
+                <span class="pill">End</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Intro -->
+    <section class="section" id="intro">
+      <div class="container">
+        <div class="section__head">
+          <h2>Introduction</h2>
+          <p class="muted">
+            Depuis le début des cours, plusieurs concepts en IA, ML, Deep Learning et Data Mining ont été étudiés.
+            Ce projet propose de les structurer dans un site web, organisé comme un vrai projet de machine learning.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Pourquoi un site web ?</h3>
+            <p>
+              Parce qu’un site permet de présenter une démarche progressive, de documenter les choix,
+              et d’intégrer des exercices, des comparaisons et des analyses, comme un mini-livre interactif.
+            </p>
+            <ul class="list">
+              <li>Théorie + pratique dans le même support</li>
+              <li>Exercices corrigés pour chaque notion</li>
+              <li>Comparaisons entre algorithmes</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Idée centrale</h3>
+            <p>
+              Chaque notion (supervisé, non supervisé, semi-supervisé, RL, DL) est introduite
+              <strong>quand elle devient pertinente</strong> dans le pipeline du projet.
+            </p>
+            <div class="quote">
+              « On ne choisit pas un algorithme au hasard : on le choisit parce qu’il correspond à la tâche, aux données
+              et à l’objectif d’évaluation. »
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Objectif -->
+    <section class="section" id="objectif">
+      <div class="container">
+        <div class="section__head">
+          <h2>Objectif du site</h2>
+          <p class="muted">Comprendre le “pourquoi” et le “comment” derrière un projet ML complet.</p>
+        </div>
+
+        <div class="cards-3">
+          <article class="mini">
+            <h3>Structurer</h3>
+            <p>Organiser les notions du cours sous forme de démarche projet : de la donnée au résultat.</p>
+          </article>
+          <article class="mini">
+            <h3>Appliquer</h3>
+            <p>Proposer des exercices concrets : consigne, solution, interprétation et erreurs fréquentes.</p>
+          </article>
+          <article class="mini">
+            <h3>Comparer</h3>
+            <p>Mettre en place un protocole d’évaluation pour comparer des modèles de manière cohérente.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="section" id="pipeline">
+      <div class="container">
+        <div class="section__head">
+          <h2>Pipeline d’un projet Machine Learning</h2>
+          <p class="muted">Le fil conducteur du site : chaque page correspond à une étape.</p>
+        </div>
+
+        <ol class="steps">
+          <li><span class="step__n">1</span><div><h3>Définir le problème</h3><p>Formuler la tâche : classification, régression, clustering, décision séquentielle…</p></div></li>
+          <li><span class="step__n">2</span><div><h3>Choisir le dataset</h3><p>Justifier la pertinence des données et identifier les limites.</p></div></li>
+          <li><span class="step__n">3</span><div><h3>EDA</h3><p>Comprendre la distribution, les corrélations, les anomalies et le déséquilibre.</p></div></li>
+          <li><span class="step__n">4</span><div><h3>Prétraitement</h3><p>Nettoyage, encodage, normalisation, split, features…</p></div></li>
+          <li><span class="step__n">5</span><div><h3>Choix d’approche</h3><p>Supervisé / non supervisé / semi-supervisé / RL / DL selon le problème.</p></div></li>
+          <li><span class="step__n">6</span><div><h3>Entraînement</h3><p>Apprentissage, réglage, validation croisée, recherche d’hyperparamètres.</p></div></li>
+          <li><span class="step__n">7</span><div><h3>Évaluation</h3><p>Métriques, matrices de confusion, courbes ROC, erreurs…</p></div></li>
+          <li><span class="step__n">8</span><div><h3>Comparaison</h3><p>Comparer plusieurs modèles sur un même protocole.</p></div></li>
+          <li><span class="step__n">9</span><div><h3>Analyse & Conclusion</h3><p>Interprétation, limites, pistes d’amélioration, ouverture.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Sections -->
+    <section class="section" id="sections">
+      <div class="container">
+        <div class="section__head">
+          <h2>Plan du site</h2>
+          <p class="muted">Chaque page = une étape + explications + exercices + comparatifs.</p>
+        </div>
+
+        <div class="toc">
+          <a class="toc__item" href="dataset.html"><h3>Problème & Dataset</h3><p>Définition de la tâche, sélection et justification du dataset.</p></a>
+          <a class="toc__item" href="eda.html"><h3>EDA</h3><p>Statistiques, visualisations, premières hypothèses.</p></a>
+          <a class="toc__item" href="preprocessing.html"><h3>Prétraitement</h3><p>Nettoyage, encodage, normalisation, split, features.</p></a>
+          <a class="toc__item" href="supervised.html"><h3>Supervisé</h3><p>Classification/régression, modèles, exercices, comparaisons.</p></a>
+          <a class="toc__item" href="unsupervised.html"><h3>Non supervisé</h3><p>Clustering, réduction dimension, anomalies + cas pratiques.</p></a>
+          <a class="toc__item" href="semisupervised.html"><h3>Semi-supervisé</h3><p>Peu d’étiquettes : self-training, label propagation, etc.</p></a>
+          <a class="toc__item" href="rl.html"><h3>Renforcement (Étude de cas)</h3><p>Agent, environnement, récompense, DQN et analyse.</p></a>
+          <a class="toc__item" href="deeplearning.html"><h3>Deep Learning</h3><p>Réseaux de neurones, quand c’est utile, limites.</p></a>
+          <a class="toc__item" href="datamining.html"><h3>Data Mining</h3><p>Weka/Tangara/Sipina : exploration, règles, visualisations.</p></a>
+          <a class="toc__item" href="evaluation.html"><h3>Évaluation & Comparaison</h3><p>Métriques, validation, choix final du modèle.</p></a>
+          <a class="toc__item" href="conclusion.html"><h3>Conclusion</h3><p>Synthèse, limites, pistes d’amélioration.</p></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ressources -->
+<section class="section" id="ressources">
+  <div class="container">
+    <div class="section__head">
+      <h2>Ressources et annexes</h2>
+      <p class="muted">
+        Compléments pédagogiques et pratiques au site.
+      </p>
+    </div>
+
+    <div class="grid-2">
+
+      <div class="panel">
+        <h3>Ressources théoriques</h3>
+        <p>
+          Cette section regroupe les principales ressources utilisées
+          pour la compréhension et l’approfondissement des notions
+          abordées dans le site.
+        </p>
+        <ul class="list">
+          <li>Supports de cours en Machine Learning</li>
+          <li>Documentation scikit-learn</li>
+          <li>Ouvrages et articles de référence</li>
+          <li>Documentation Weka, Tangara et Sipina</li>
+        </ul>
+        <a class="btn btn--primary" href="ressources.html">
+          Voir les ressources
+        </a>
+      </div>
+
+      
+
+      <div class="panel">
+        <h3>Suite du projet</h3>
+        <p>
+          La prochaine étape du pipeline consiste à définir
+          clairement la problématique et à analyser le dataset.
+        </p>
+        <p>
+          Cette phase conditionne l’ensemble des choix méthodologiques
+          réalisés par la suite.
+        </p>
+        <a class="btn btn--primary" href="dataset.html">
+          Aller à la page Dataset
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+    <!-- Back to top -->
+    <div class="container to-top">
+      <a class="link" href="#top" aria-label="Retour en haut">↑ Retour en haut</a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">© Projet Machine Learning — Site pédagogique (cours + recherches + étude de cas RL).</p>
+      <div class="footer__links">
+        <a class="link" href="#sections">Plan</a>
+        <a class="link" href="#pipeline">Pipeline</a>
+        <a class="link" href="#intro">Intro</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
+
+

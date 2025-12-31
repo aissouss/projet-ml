@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apprentissage non supervisé — Iris</title>
+  <meta name="description"
+        content="Chapitre complet sur l'apprentissage non supervisé : concepts, applications, limites, clustering, réduction de dimension, évaluation et pratique (Python/Weka) avec étude de cas Iris." />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__logo">ML</span>
+        <span class="brand__text">Projet Machine Learning</span>
+      </a>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <nav class="nav" id="navMenu">
+        <a class="nav__link" href="index.html">Accueil</a>
+        <a class="nav__link" href="dataset.html">Dataset</a>
+        <a class="nav__link" href="eda.html">EDA</a>
+        <a class="nav__link" href="preprocessing.html">Prétraitement</a>
+        <a class="nav__link" href="supervised.html">Supervisé</a>
+        <a class="nav__link active" href="unsupervised.html">Non supervisé</a>
+        <a class="nav__link" href="semisupervised.html">Semi-supervisé</a>
+        <a class="nav__link" href="rl.html">RL</a>
+        <a class="nav__link" href="deeplearning.html">Deep Learning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= HERO ================= -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <h1>Apprentissage non supervisé</h1>
+          <p class="muted">
+            Chapitre complet : concepts, algorithmes, évaluation et pratique (Python/Weka) avec étude de cas Iris.
+          </p>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’apprentissage non supervisé regroupe les méthodes de machine learning appliquées à des données
+            <strong>non étiquetées</strong>. L’objectif n’est pas de prédire une variable cible, mais de
+            <strong>comprendre la structure interne des données</strong> : regroupements, représentations latentes,
+            similarités et observations atypiques.
+          </p>
+          <p class="muted">
+            Point clé : un résultat non supervisé est une <strong>hypothèse de structure</strong> à interpréter,
+            pas une vérité unique.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 1. CONCEPTS ================= -->
+    <section class="section" id="concepts">
+      <div class="container">
+        <div class="section__head">
+          <h2>1) Définition et concepts fondamentaux</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            L’apprentissage non supervisé s’applique lorsque les données ne disposent pas de labels.
+            Les résultats reposent sur des notions fondamentales :
+          </p>
+          <ul class="list">
+            <li><strong>Similarité</strong> : souvent mesurée par une distance (euclidienne, Manhattan, cosinus…)</li>
+            <li><strong>Structure latente</strong> : hypothèse que les données suivent une organisation interne</li>
+            <li><strong>Représentation</strong> : transformation de l’espace des variables pour révéler des régularités</li>
+            <li><strong>Interprétation</strong> : absence de vérité terrain → analyse critique indispensable</li>
+          </ul>
+          <p class="muted">
+            Dans un projet ML, le non supervisé sert souvent à explorer le dataset, guider les choix de modèles,
+            ou comprendre pourquoi certaines classes sont proches (ou confondues).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. POSITIONNEMENT ================= -->
+    <section class="section" id="positionnement">
+      <div class="container">
+        <div class="section__head">
+          <h2>2) Positionnement par rapport aux autres approches</h2>
+        </div>
+
+        <div class="panel">
+          <table class="table">
+            <thead>
+            <tr>
+              <th>Approche</th>
+              <th>Information disponible</th>
+              <th>Objectif</th>
+              <th>Nature du résultat</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td>Supervisé</td>
+              <td>Labels</td>
+              <td>Prédire</td>
+              <td>Modèle prédictif évalué objectivement</td>
+            </tr>
+            <tr>
+              <td>Non supervisé</td>
+              <td>Sans labels</td>
+              <td>Explorer / structurer</td>
+              <td>Hypothèse de structure à interpréter</td>
+            </tr>
+            <tr>
+              <td>Semi-supervisé</td>
+              <td>Peu de labels + beaucoup non étiqueté</td>
+              <td>Améliorer la prédiction</td>
+              <td>Exploite structure + labels (hypothèses fortes)</td>
+            </tr>
+            <tr>
+              <td>Renforcement</td>
+              <td>Récompenses (interaction)</td>
+              <td>Décider séquentiellement</td>
+              <td>Stratégie (policy) optimisée</td>
+            </tr>
+            <tr>
+              <td>Deep Learning</td>
+              <td>Modèles (paradigme transversal)</td>
+              <td>Représentation / prédiction</td>
+              <td>Puissant mais souvent plus coûteux et moins interprétable</td>
+            </tr>
+            </tbody>
+          </table>
+
+          <p class="muted">
+            Attention : un clustering n’est pas une “classification cachée”.
+            Sur Iris, une correspondance partielle peut apparaître, mais ce n’est pas l’objectif de l’algorithme.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. APPLICATIONS ================= -->
+    <section class="section" id="applications">
+      <div class="container">
+        <div class="section__head">
+          <h2>3) Domaines d’application</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Exploration & segmentation</h3>
+            <ul class="list">
+              <li>Segmentation client (marketing)</li>
+              <li>Regroupement de documents / articles</li>
+              <li>Sous-populations en biologie / médecine</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Anomalies & visualisation</h3>
+            <ul class="list">
+              <li>Fraude / défaut industriel / comportements atypiques</li>
+              <li>Réduction de dimension pour visualiser des données complexes</li>
+              <li>Préparation avant clustering / apprentissage supervisé</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3>Place dans ce projet (Iris)</h3>
+          <p>
+            Ici, le non supervisé sert à analyser la structure morphologique des fleurs
+            <strong>sans utiliser les espèces</strong>, puis à comparer ce que l’on observe avec ce que le supervisé
+            apprendra ensuite (ou a appris) sur la classification.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. LIMITATIONS ================= -->
+    <section class="section" id="limitations">
+      <div class="container">
+        <div class="section__head">
+          <h2>4) Défis et limitations</h2>
+        </div>
+
+        <div class="panel">
+          <ul class="list">
+            <li><strong>Pas de vérité terrain</strong> : “bon” clustering ≠ “vrai” clustering</li>
+            <li><strong>Dépendance aux distances</strong> : l’échelle des variables peut dominer</li>
+            <li><strong>Hyperparamètres</strong> : k, linkage, eps/minPts… influencent fortement le résultat</li>
+            <li><strong>Dimensionnalité & bruit</strong> : distances moins discriminantes, structures artificielles</li>
+            <li><strong>Interprétation</strong> : résultats parfois mathématiquement cohérents mais inutiles</li>
+          </ul>
+
+          <p class="muted">
+            En pratique, un non supervisé utile doit être : (1) cohérent (métriques internes),
+            (2) stable (robuste aux variations), (3) interprétable (sens dans le contexte).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. ALGORITHMES ================= -->
+    <section class="section" id="algorithmes">
+      <div class="container">
+        <div class="section__head">
+          <h2>5) Méthodes et algorithmes</h2>
+          <p class="muted">Clustering (K-means, hiérarchique, DBSCAN) puis réduction de dimension (PCA, t-SNE) et lien autoencodeurs.</p>
+        </div>
+
+        <!-- 5.1 Clustering -->
+        <div class="panel">
+          <h3>5.1 Clustering : principes</h3>
+          <p>
+            Le clustering vise à regrouper des observations similaires dans un même cluster.
+            On cherche une bonne <strong>cohésion intra-cluster</strong> et une bonne
+            <strong>séparation inter-clusters</strong>.
+          </p>
+          <p class="muted">
+            La normalisation est cruciale : les algorithmes basés sur des distances (K-means, hiérarchique)
+            sont sensibles aux échelles des variables.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>K-means (détaillé)</h3>
+          <p>
+            K-means partitionne les données en <em>k</em> clusters en minimisant la variance intra-cluster.
+            Le modèle alterne deux étapes : (1) affectation au centroïde le plus proche,
+            (2) recalcul des centroïdes (moyenne des points).
+          </p>
+          <ul class="list">
+            <li><strong>Hypothèses</strong> : clusters convexes, densités proches, distance euclidienne pertinente</li>
+            <li><strong>Avantages</strong> : simple, rapide, bon “baseline”</li>
+            <li><strong>Limites</strong> : choix de k, init, outliers, formes non convexes</li>
+          </ul>
+          <p class="muted">
+            Sur Iris, K-means (k=3) retrouve souvent une structure partielle : une espèce est très distincte,
+            deux autres se chevauchent davantage.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>Clustering hiérarchique (détaillé)</h3>
+          <p>
+            Le clustering hiérarchique construit une hiérarchie de regroupements (dendrogramme).
+            Il permet d’explorer plusieurs niveaux de découpage sans fixer k au départ.
+          </p>
+          <ul class="list">
+            <li><strong>Linkage</strong> : single, complete, average, Ward (Ward ≈ minimise variance intra-cluster)</li>
+            <li><strong>Avantages</strong> : visualisation, exploration multi-niveaux</li>
+            <li><strong>Limites</strong> : coût de calcul, sensibilité au bruit, fusions irréversibles</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>DBSCAN (détaillé)</h3>
+          <p>
+            DBSCAN regroupe les points selon la <strong>densité locale</strong>.
+            Il utilise deux paramètres : <strong>eps</strong> (rayon) et <strong>minPts</strong> (densité minimale).
+            Il peut détecter des clusters de forme arbitraire et identifier du bruit.
+          </p>
+          <ul class="list">
+            <li><strong>Avantages</strong> : pas besoin de k, gère formes complexes, détecte le bruit</li>
+            <li><strong>Limites</strong> : réglage eps/minPts délicat, moins stable en haute dimension</li>
+          </ul>
+          <p class="muted">
+            Sur Iris (données denses, peu de bruit), DBSCAN n’apporte pas toujours mieux que K-means :
+            il dépend fortement des paramètres.
+          </p>
+        </div>
+
+        <!-- 5.2 Réduction de dimension -->
+        <div class="panel">
+          <h3>5.2 Réduction de dimension</h3>
+          <p>
+            Réduire la dimension sert à : visualiser, supprimer redondances, réduire bruit, et parfois faciliter le clustering.
+            Attention : une projection “jolie” ne prouve pas une structure “vraie”.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>PCA (Analyse en composantes principales)</h3>
+          <p>
+            La PCA est une transformation <strong>linéaire</strong> qui projette les données sur des axes
+            maximisant la variance expliquée. Elle est utile pour visualiser Iris en 2D et analyser les recouvrements.
+          </p>
+          <ul class="list">
+            <li><strong>+ </strong> interprétable, rapide, bon avant clustering</li>
+            <li><strong>- </strong> linéaire : peut manquer des structures non linéaires</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>t-SNE (visualisation)</h3>
+          <p>
+            t-SNE est une méthode <strong>non linéaire</strong> surtout utilisée pour la visualisation.
+            Elle préserve les voisinages locaux mais ne conserve pas les distances globales.
+          </p>
+          <ul class="list">
+            <li>Utile pour explorer visuellement des groupes potentiels</li>
+            <li>Ne doit pas être interprété comme un clustering “objectif”</li>
+            <li>Sensible aux paramètres (perplexity, random_state, etc.)</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>Autoencodeurs (pont vers Deep Learning)</h3>
+          <p>
+            Les autoencodeurs apprennent une représentation latente en reconstruisant l’entrée.
+            Ils sont souvent utilisés en non supervisé mais relèvent du deep learning (coût + complexité).
+          </p>
+          <p class="muted">
+            Dans ce projet, on les mentionne comme extension avancée : Iris est petit, donc l’intérêt est surtout pédagogique.
+            La partie détaillée autoencodeurs sera traitée dans la page Deep Learning.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 6. EVALUATION ================= -->
+    <section class="section" id="evaluation">
+      <div class="container">
+        <div class="section__head">
+          <h2>6) Évaluation en non supervisé</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Sans labels, on évalue surtout la <strong>cohésion</strong> et la <strong>séparation</strong> des clusters.
+            Les métriques internes aident, mais ne remplacent pas l’analyse critique.
+          </p>
+          <ul class="list">
+            <li><strong>Silhouette</strong> : proche de 1 → clusters bien séparés ; proche de 0 → ambigu</li>
+            <li><strong>Davies–Bouldin</strong> : plus petit → mieux séparé</li>
+            <li><strong>Calinski–Harabasz</strong> : plus grand → meilleure structure</li>
+          </ul>
+          <p class="muted">
+            Deux métriques peuvent diverger. On compare plusieurs méthodes + on inspecte visuellement (PCA/t-SNE).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7. PRATIQUE PYTHON ================= -->
+    <section class="section" id="pratique-python">
+      <div class="container">
+        <div class="section__head">
+          <h2>7) Partie pratique — Python (scikit-learn)</h2>
+          <p class="muted">
+            Protocole reproductible : chargement Iris → normalisation → PCA → clustering → métriques.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.1 Chargement des données + standardisation</h3>
+          <p class="muted">
+            Important : standardiser avant K-means / hiérarchique / PCA car ils reposent sur des distances/variances.
+          </p>
+<pre class="code"><code># 1) Imports
+import numpy as np
+import pandas as pd
+
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+
+# 2) Dataset Iris
+iris = load_iris()
+X = iris.data  # (150, 4)
+feature_names = iris.feature_names
+
+# 3) Standardisation
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)</code></pre>
+        </div>
+
+        <div class="panel">
+          <h3>7.2 PCA pour visualisation (2D)</h3>
+<pre class="code"><code>from sklearn.decomposition import PCA
+
+pca = PCA(n_components=2, random_state=42)
+X_pca = pca.fit_transform(X_scaled)
+
+print("Variance expliquée par composante :", pca.explained_variance_ratio_)
+print("Variance cumulée :", pca.explained_variance_ratio_.sum())</code></pre>
+          <p class="muted">
+            On utilise PCA surtout pour : (1) visualiser, (2) mieux comprendre les recouvrements entre groupes.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.3 K-means (k=3) + métriques</h3>
+<pre class="code"><code>from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
+
+kmeans = KMeans(n_clusters=3, n_init=20, random_state=42)
+labels_km = kmeans.fit_predict(X_scaled)
+
+sil = silhouette_score(X_scaled, labels_km)
+db  = davies_bouldin_score(X_scaled, labels_km)
+ch  = calinski_harabasz_score(X_scaled, labels_km)
+
+print("K-means -> silhouette:", sil)
+print("K-means -> davies-bouldin:", db)
+print("K-means -> calinski-harabasz:", ch)</code></pre>
+          <p class="muted">
+            Lecture : silhouette plus grand = mieux ; Davies–Bouldin plus petit = mieux ; Calinski–Harabasz plus grand = mieux.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>7.4 Clustering hiérarchique (Ward) + métriques</h3>
+<pre class="code"><code>from sklearn.cluster import AgglomerativeClustering
+
+hier = AgglomerativeClustering(n_clusters=3, linkage="ward")
+labels_h = hier.fit_predict(X_scaled)
+
+sil = silhouette_score(X_scaled, labels_h)
+db  = davies_bouldin_score(X_scaled, labels_h)
+ch  = calinski_harabasz_score(X_scaled, labels_h)
+
+print("Hierarchical(Ward) -> silhouette:", sil)
+print("Hierarchical(Ward) -> davies-bouldin:", db)
+print("Hierarchical(Ward) -> calinski-harabasz:", ch)</code></pre>
+        </div>
+
+        <div class="panel">
+          <h3>7.5 DBSCAN + métriques (si ≥ 2 clusters)</h3>
+          <p class="muted">
+            DBSCAN peut produire 1 cluster ou du bruit. On calcule silhouette seulement si au moins 2 clusters existent.
+          </p>
+<pre class="code"><code>from sklearn.cluster import DBSCAN
+
+dbscan = DBSCAN(eps=0.6, min_samples=5)
+labels_db = dbscan.fit_predict(X_scaled)
+
+# Nombre de clusters (en ignorant le bruit -1)
+clusters = set(labels_db) - {-1}
+print("Clusters DBSCAN (hors bruit) :", len(clusters), " / bruit :", np.sum(labels_db == -1))
+
+if len(clusters) >= 2:
+    sil = silhouette_score(X_scaled, labels_db)
+    db  = davies_bouldin_score(X_scaled, labels_db)
+    ch  = calinski_harabasz_score(X_scaled, labels_db)
+    print("DBSCAN -> silhouette:", sil)
+    print("DBSCAN -> davies-bouldin:", db)
+    print("DBSCAN -> calinski-harabasz:", ch)
+else:
+    print("DBSCAN : pas assez de clusters pour évaluer avec silhouette/CH/DB de manière fiable.")</code></pre>
+        </div>
+
+        <div class="panel">
+          <h3>7.6 (Option) Visualiser PCA + clusters</h3>
+          <p class="muted">
+            Tu peux tracer X_pca et colorer selon les labels pour comparer visuellement les méthodes.
+          </p>
+<pre class="code"><code>import matplotlib.pyplot as plt
+
+def plot_clusters(X2d, labels, title):
+    plt.figure()
+    plt.scatter(X2d[:, 0], X2d[:, 1], c=labels)
+    plt.title(title)
+    plt.xlabel("PC1")
+    plt.ylabel("PC2")
+    plt.show()
+
+plot_clusters(X_pca, labels_km, "Iris - PCA + K-means")
+plot_clusters(X_pca, labels_h,  "Iris - PCA + Hierarchical (Ward)")
+plot_clusters(X_pca, labels_db, "Iris - PCA + DBSCAN")</code></pre>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 8. PRATIQUE WEKA ================= -->
+    <section class="section" id="pratique-weka">
+      <div class="container">
+        <div class="section__head">
+          <h2>8) Partie pratique — Data Mining (Weka)</h2>
+          <p class="muted">
+            Objectif : compléter l’approche Python par un outil “data mining” (expérimentation + comparaison).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>8.1 Import du dataset</h3>
+          <ul class="list">
+            <li>Ouvrir <strong>Weka Explorer</strong></li>
+            <li>Onglet <strong>Preprocess</strong> → <strong>Open file</strong> → charger Iris (ARFF/CSV)</li>
+            <li>Vérifier : 150 instances, 4 attributs numériques (+ classe si présente)</li>
+          </ul>
+          <p class="muted">
+            Pour une analyse non supervisée “pure”, on peut ignorer la classe ou la garder uniquement pour observer a posteriori.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>8.2 Normalisation</h3>
+          <ul class="list">
+            <li><strong>Filter</strong> → choisir un filtre de normalisation/standardisation</li>
+            <li>Appliquer le filtre sur les attributs numériques</li>
+          </ul>
+          <p class="muted">
+            Même justification qu’en Python : distances/variances sensibles à l’échelle.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>8.3 Clustering</h3>
+          <ul class="list">
+            <li>Onglet <strong>Cluster</strong></li>
+            <li>Essayer <strong>SimpleKMeans</strong> (k=3) puis comparer avec d’autres options</li>
+            <li>Observer la taille des clusters et la cohésion</li>
+          </ul>
+          <p class="muted">
+            Si la classe est présente, Weka peut afficher une comparaison cluster ↔ classe (utile pour analyse, sans tricher pendant l’apprentissage).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>8.4 PCA</h3>
+          <ul class="list">
+            <li>Dans <strong>Preprocess</strong> → filtres de réduction de dimension (PCA)</li>
+            <li>Comparer avant/après sur le clustering</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9. ETUDE DE CAS IRIS ================= -->
+    <section class="section" id="iris">
+      <div class="container">
+        <div class="section__head">
+          <h2>9) Étude de cas — Dataset Iris</h2>
+          <p class="muted">
+            Analyse sans labels : ce que la structure morphologique révèle (et ce qu’elle ne révèle pas).
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>Protocole (résumé)</h3>
+          <ul class="list">
+            <li>Standardiser les 4 variables</li>
+            <li>Explorer la structure avec PCA (2D) + visualisation</li>
+            <li>Appliquer K-means (k=3) et hiérarchique (Ward)</li>
+            <li>Tester DBSCAN (pour observer l’effet densité / bruit)</li>
+            <li>Comparer via silhouette / Davies–Bouldin / Calinski–Harabasz + inspection visuelle</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>Interprétation attendue</h3>
+          <p>
+            Sur Iris, on observe souvent :
+          </p>
+          <ul class="list">
+            <li>un groupe très distinct (morphologie marquée)</li>
+            <li>deux groupes plus proches (zones de recouvrement)</li>
+          </ul>
+          <p class="muted">
+            Conclusion : le non supervisé révèle des tendances mais ne remplace pas le supervisé si l’objectif est la prédiction fiable des espèces.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>Ce qu’on peut conclure / Ce qu’on ne peut pas conclure</h3>
+          <div class="grid-2">
+            <div class="panel">
+              <h4>On peut conclure</h4>
+              <ul class="list">
+                <li>Existence de similarités morphologiques</li>
+                <li>Présence de zones d’ambiguïté</li>
+                <li>Intérêt de PCA pour visualiser et comprendre</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h4>On ne peut pas conclure</h4>
+              <ul class="list">
+                <li>Correspondance parfaite cluster ↔ espèce</li>
+                <li>“Vérité” unique de la partition</li>
+                <li>Performance prédictive (ce n’est pas l’objectif)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 10. EXERCICES + CORRECTION ================= -->
+    <section class="section" id="exercices">
+      <div class="container">
+        <div class="section__head">
+          <h2>10) Exercices</h2>
+          <p class="muted">Objectif : vérifier compréhension + capacité d’analyse (pas seulement réciter des définitions).</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="mini">
+            <h3>Exercice 1</h3>
+            <p>
+              Pourquoi la standardisation est-elle importante pour K-means et la PCA ?
+              Illustrer avec un exemple simple (une variable “très grande”).
+            </p>
+          </div>
+          <div class="mini">
+            <h3>Exercice 2</h3>
+            <p>
+              Expliquer la différence entre un “beau nuage en PCA” et une structure réellement exploitable.
+            </p>
+          </div>
+          <div class="mini">
+            <h3>Exercice 3</h3>
+            <p>
+              DBSCAN est parfois meilleur que K-means. Donner un cas où DBSCAN est plus adapté, et expliquer pourquoi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="correction">
+      <div class="container">
+        <div class="section__head">
+          <h2>Correction des exercices</h2>
+        </div>
+
+        <div class="panel">
+          <h3>Exercice 1</h3>
+          <p>
+            K-means et PCA reposent sur des distances/variances : une variable avec une grande échelle peut dominer,
+            fausser les distances et orienter la PCA. La standardisation met toutes les variables sur une échelle comparable.
+          </p>
+
+          <h3>Exercice 2</h3>
+          <p>
+            Une projection PCA/t-SNE est une représentation : elle peut accentuer ou masquer des structures.
+            Une structure exploitable doit être cohérente selon plusieurs vues (métriques internes, stabilité, contexte).
+          </p>
+
+          <h3>Exercice 3</h3>
+          <p>
+            DBSCAN est adapté à des clusters de forme non convexe et à des données bruitées (ex : points en “anneau” + outliers).
+            K-means suppose des clusters convexes et gère mal le bruit.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 11. QUIZ ================= -->
+    <section class="section" id="quiz">
+      <div class="container">
+        <div class="panel">
+          <h2>Quiz — Non supervisé</h2>
+          <p class="muted">Réponds et vérifie ta compréhension.</p>
+
+          <div class="quiz">
+            <p><strong>Q1.</strong> En non supervisé, pourquoi l’évaluation est-elle plus difficile ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Parce que les distances n’existent pas</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="true">Parce qu’il n’y a pas de vérité terrain</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Parce que PCA ne marche jamais</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q2.</strong> Quel algorithme est basé sur la densité et peut détecter du bruit ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="false">K-means</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="true">DBSCAN</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">PCA</button>
+            </div>
+
+            <p style="margin-top:12px;"><strong>Q3.</strong> À propos de t-SNE, quelle phrase est la plus correcte ?</p>
+            <div class="quiz__choices">
+              <button class="btn btn--ghost quiz__choice" data-correct="true">Outil de visualisation, sensible aux paramètres</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Métrique d’évaluation de clustering</button>
+              <button class="btn btn--ghost quiz__choice" data-correct="false">Algorithme supervisé</button>
+            </div>
+
+            <div class="quiz__actions" style="margin-top:14px;">
+              <button class="btn btn--primary quiz__check">Vérifier</button>
+              <button class="btn btn--ghost quiz__reset">Réinitialiser</button>
+            </div>
+            <p class="quiz__result muted"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 12. LIEN PIPELINE + NAV ================= -->
+    <section class="section" id="pipeline">
+      <div class="container">
+        <div class="section__head">
+          <h2>Conclusion — rôle dans le pipeline</h2>
+        </div>
+
+        <div class="panel">
+          <p>
+            Dans ce projet, l’apprentissage non supervisé sert à <strong>comprendre</strong> avant de prédire :
+            il révèle des structures morphologiques, met en évidence des recouvrements,
+            et aide à interpréter ensuite les résultats supervisés.
+          </p>
+          <p class="muted">
+            Prochaine étape : le semi-supervisé, qui combine une petite quantité de labels avec des données non étiquetées.
+          </p>
+        </div>
+
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <a class="btn btn--ghost" href="supervised.html">← Étape précédente : Supervisé</a>
+          <a class="btn btn--primary" href="semisupervised.html">Étape suivante : Semi-supervisé →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="muted small">Projet Machine Learning — Apprentissage non supervisé (théorie + pratique + étude de cas Iris)</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/quiz.js" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+

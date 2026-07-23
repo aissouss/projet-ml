@@ -137,7 +137,7 @@ projet-ml/
 
 This project was developed as a Machine Learning course project during the L3 Software Engineering program.
 
-**Author:** Aissous  
+**Author:** Aissouss  
 [GitHub](https://github.com/aissouss)
 
 ---
